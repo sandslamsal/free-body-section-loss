@@ -1,0 +1,102 @@
+{
+ "what": "linearized solution theta_tilde = [C(0) - M_req]/|dC/dtheta| on the sound field: its scatter under noise, and its value for readings that are inconsistent rather than sound",
+ "delta_mm": "3.5",
+ "noise": 0.05,
+ "n_real": 200,
+ "ell_mm": 260.0,
+ "sound_noiseless": {
+  "theta_tilde": -0.06977420334678555,
+  "root": null,
+  "arm_mm": 363.34450008592637
+ },
+ "sound_scatter": {
+  "independent": {
+   "mean": -0.07435202789145406,
+   "sd": 0.02591123266035615,
+   "p05": -0.11643967693145517,
+   "p95": -0.03627462849803485,
+   "min": -0.16150373879802962,
+   "max": 0.002870539937589166,
+   "share_below_zero": 0.995
+  },
+  "gauge length": {
+   "mean": -0.07268789491978837,
+   "sd": 0.038983660644751936,
+   "p05": -0.13527604504812807,
+   "p95": -0.010699604188848808,
+   "min": -0.21905827314793527,
+   "max": 0.02128128017929754,
+   "share_below_zero": 0.975
+  },
+  "isotropic": {
+   "mean": -0.08584634322740153,
+   "sd": 0.09392605020959154,
+   "p05": -0.26155272667398777,
+   "p95": 0.04188880806798869,
+   "min": -0.38889027710139024,
+   "max": 0.11655910794118395,
+   "share_below_zero": 0.835
+  }
+ },
+ "inconsistent_readings": {
+  "arm at plate center": {
+   "theta_tilde": -0.42911859521202206,
+   "root": null,
+   "arm": 250.0,
+   "lam": 1.359371861698646
+  },
+  "arm 20 mm short": {
+   "theta_tilde": -0.1331816720096352,
+   "root": null,
+   "arm": 343.34450008592637,
+   "lam": 1.359371861698646
+  },
+  "arm 20 mm long": {
+   "theta_tilde": -0.006366734683936028,
+   "root": null,
+   "arm": 383.34450008592637,
+   "lam": 1.359371861698646
+  },
+  "load +10 %": {
+   "theta_tilde": -0.17650656865167366,
+   "root": null,
+   "arm": 363.34450008592637,
+   "lam": 1.495309047868511
+  },
+  "load -10 %": {
+   "theta_tilde": 0.03695816195810221,
+   "root": 0.03695816764763268,
+   "arm": 363.34450008592637,
+   "lam": 1.2234346755287815
+  }
+ },
+ "deteriorated_noiseless": {
+  "0.10": {
+   "theta_tilde": 0.02791603105331563,
+   "root": 0.02791603535085352
+  },
+  "0.20": {
+   "theta_tilde": 0.1237571557941078,
+   "root": 0.1237571748459237
+  },
+  "0.30": {
+   "theta_tilde": 0.2195566658980039,
+   "root": 0.21955662552850472
+  },
+  "0.40": {
+   "theta_tilde": 0.31603113522318005,
+   "root": 0.31603110626441977
+  }
+ },
+ "rule": {
+  "independent": {
+   "lower_limit_pct": -11.643967693145516
+  },
+  "gauge length": {
+   "lower_limit_pct": -13.527604504812807
+  },
+  "isotropic": {
+   "lower_limit_pct": -26.155272667398776
+  }
+ }
+}

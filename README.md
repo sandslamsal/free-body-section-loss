@@ -1,113 +1,95 @@
-# Free-body statics for reinforcement section loss in concrete discontinuity regions
+# free-body-section-loss
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22086009.svg)](https://doi.org/10.5281/zenodo.22086009)
+Code and data for the study:
 
-Code and reference fields for recovering how much tie reinforcement a
-deteriorating concrete discontinuity region has left, from strain measured on it.
+S. Lamsal and R. Bhandari. Free-body statics for reinforcement section loss
+in concrete discontinuity regions: identifiability and detection. 2026.
 
-## What this does
+Archived at https://doi.org/10.5281/zenodo.22086009
 
-An inspection of a corroding tie returns strain; an assessment needs the
-reinforcement section that remains. A discontinuity region has no valid plane
-section and no single lever arm, so the sectional route that converts one into
-the other is unavailable.
+## What it does
 
-The method here poses the conversion as statics on a free body cut through the
-member: the tie force that reconciles the measured strain with the reaction
-moment. Written out, the identifying condition is
+Corrosion reduces the tie reinforcement of concrete discontinuity regions
+such as dapped ends and corbels. Plane sections do not hold there, so no
+lever arm converts measured strain into bar force. The code recovers the
+section loss theta from moment equilibrium of a free body cut through the
+member: the stresses computed from the measured strain balance the moment of
+the support reaction. The tie force on the cut is
 
-```
-T(theta) = T_c + rho_tie * (1 - theta) * S = T_req
-```
+    T(theta) = T_c + rho_tie (1 - theta) S
 
-which is **affine in the section loss `theta`**. The remaining area is therefore
-a root, not the minimizer of an objective, and it needs neither a mesh nor a
-full-field measurement. There is no neural network anywhere in the method.
+with T_c the concrete part and S the integral of the bar stress over the tie
+band, so theta follows from one linear equation, T(theta) = T_req, without
+optimization.
 
-Two questions follow, and the code answers both:
+## Contents
 
-- **Identifiability** — whether `theta` is recoverable at all is decided by the
-  sensor plan and the reinforcement drawing, before any data exists.
-- **Detection** — what section loss a given instrument can actually detect,
-  under an error model that matches the instrument rather than a convenient one.
+    oracle/        reference solver (cracked-membrane model, Newton
+                   displacement control), the field generators and the
+                   stored reference fields of a deep beam, each with the
+                   residual it converged to
+    scripts/       the identification, the error and detection studies,
+                   and the figure scripts; figstyle.py sets the figure style
+    figures/       result files behind the quoted numbers, and the figures
+    validation/    femu/       comparison with finite-element model updating
+                   corbel/     application to a corbel, with its own solver
+                   davis2017/  corroded beams with fiber strain
+    data/          published test data, not included (see below)
 
-## Layout
+## Reproducing the results
 
-The tree is the one the work was developed in, so the scripts are byte-identical
-to those that produced the results. No paths were rewritten for release.
+    pip install -r requirements.txt
 
-```text
-oracle/     constant-strain triangle and Q4 solvers, cracked-membrane
-            constitutive, displacement-controlled Newton; the generators
-            for every reference field, and the .npz fields themselves
-pinn/       the identification itself, the error studies, and every figure
-            script; figstyle.py holds the shared figure style
-figures/    cached results (.json, .npz) and the rendered figures
-```
+    python scripts/figdata.py                  # quantities of Figs. 2 to 5
+    python scripts/make_figures.py             # Figs. 2 to 5
+    python scripts/sawtooth.py                 # Fig. 6
+    python scripts/sound_margin.py             # sound-tie range
+    python scripts/detection_three_models.py   # detection, three error models
+    python scripts/make_pod_figure.py          # Fig. 7
+    python scripts/make_error_terms_figure.py  # Fig. 8
+    python scripts/make_wall_figure.py         # Fig. 9, needs data/
+    python scripts/make_validation_figure.py   # Fig. 10
 
-`pinn/figdata.py` computes and caches every plotted quantity to
-`figures/figdata.npz`; the `make_*` scripts only draw.
+Every script states what it reads and writes at the top, and the result files
+in `figures/` and `validation/` hold the numbers it prints. Run from the
+repository root, except the scripts in `validation/davis2017/`, which run from
+their own folder. The studies run in seconds to minutes from the stored
+fields. Regenerating the fields (`oracle/generate_*.py`, then the
+re-convergence of `validation/femu/phaseA_csfm.py` and `phaseA_fx.py`) takes
+hours, as do the model-updating grids of `validation/femu/femu_grid.py` and
+`phaseB_grid.py`, which are not included because of their size.
 
-## Reproducing
+## Published test data
 
-```sh
-pip install -r requirements.txt
-cd pinn
+The comparisons with published tests use measurements that belong to their
+authors. They are not included; place them in `data/` under these names.
 
-python figdata.py                  # recompute the cache everything draws from
-python make_figures.py             # observable choice, field, reaction centroid, recovery
-python sawtooth.py                 # the fiber reading and what it costs
-python make_pod_figure.py          # detection under three error models
-```
+    data_matlab.mat                   Fernandez (2023), strain field data of a
+                                      fiber-instrumented wall element,
+                                      https://doi.org/10.5878/r6t3-5w03
+                                      (scripts/wall_strain.py builds the
+                                      strain files the wall scripts read)
+    2016_Desnerck_reinforcement_layout.xlsx
+                                      Desnerck, Lees and Morley (2017),
+                                      https://doi.org/10.17863/cam.13336
+                                      (scripts/halfjoint_extract.py)
+    bimschas2010_thesis.pdf           Bimschas (2010), ETH Zurich,
+                                      https://doi.org/10.3929/ethz-a-006050338
+                                      (scripts/bimschas_extract.py)
+    davis2015_tables.csv              tables of Davis (2015), MASc thesis,
+                                      Queen's University
+                                      (scripts/davis2015_prism_identification.py)
 
-Individual results have their own entry points, each printing what it computes:
+`validation/davis2017/` reads, from its own folder, the accepted manuscript of
+Davis, Hoult and Scott (2017), https://doi.org/10.1016/j.engstruct.2017.03.013,
+as `davis2017_AM.pdf`, the thesis of Davis (2015) as `davis2015_thesis.pdf`,
+and the figure images of the published article as `img/els_gr<n>_lrg.jpg`.
 
-```sh
-python recover_nodal.py               # recovery from the complete field
-python gauge_length_noise.py          # what a bonded fiber's gauge length costs
-python gauge_bias_decomposition.py    # which mechanism moves the bias
-python detection_three_models.py      # all three detection curves, one stream
-python model_family_calibration.py    # the constitutive-family term, calibrated
-python calibration_floor.py           # when calibration helps, and when it does not
-python spatial_calibration.py         # why a sound zone is not a baseline
-python two_parameter.py               # two deteriorated zones, one cut each
-python reliability.py                 # the reliability chain
-```
+## Requirements
 
-Everything runs on CPU. The field generators in `oracle/` are the slow part;
-the shipped `.npz` files let you skip them.
-
-## Scripts needing data from the published sources
-
-The study is also checked against four published test series. Those
-measurements belong to their original authors and are **not redistributed
-here** — they are already available from the sources below, which is where they
-should be obtained and cited from. The scripts that read them are included
-because they document exactly what was done with them, but each expects a
-`data/` directory you populate yourself:
-
-| Script | Source it reads |
-|---|---|
-| `pinn/make_halfjoint_figure.py` | Desnerck, Lees & Morley (2017), dataset `doi:10.17863/cam.13336`, CC BY 4.0 |
-| `pinn/bimschas_extract.py`, `pinn/bimschas_digitisation_error.py` | Bimschas (2010), ETH Zurich, `doi:10.3929/ethz-a-006050338` |
-| `pinn/make_specimens_figure.py` | all four series above plus Davis (2015), Queen's University, CC BY, and Davis, Hoult & Scott (2017), `doi:10.1016/j.engstruct.2017.03.013` |
-| `pinn/wall_check.py` | the openly released fiber-instrumented wall element |
-
-Everything in `oracle/` was generated by the code here, so no third-party
-restriction applies to any of it.
-
-## Citing
-
-> S. Lamsal and R. Bhandari, *Free-Body Statics for Reinforcement Section Loss
-> in Concrete Discontinuity Regions: Identifiability and Detection*, 2026.
-
-The archived software itself:
-
-> S. Lamsal and R. Bhandari, *Free-Body Statics for Reinforcement Section Loss
-> in Concrete Discontinuity Regions* (software), Zenodo, 2026.
-> doi:[10.5281/zenodo.22086009](https://doi.org/10.5281/zenodo.22086009)
-
-That DOI always resolves to the latest release; [10.5281/zenodo.22086010](https://doi.org/10.5281/zenodo.22086010) pins v1.0.0.
+Python 3.10 or later, with numpy, scipy, matplotlib and torch (CPU).
+`scripts/halfjoint_extract.py` also needs openpyxl, and
+`validation/davis2017/` needs PyMuPDF and Pillow.
 
 ## License
 

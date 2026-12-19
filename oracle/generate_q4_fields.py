@@ -1,27 +1,15 @@
-"""Regenerate the reference family on quadrilaterals.
+"""Reference strain fields at known section loss theta on quadrilaterals.
 
-Section 3.6.5 of Kaufmann et al. (2020) specifies CQUAD4 shell elements
-with four integration points for the concrete, and the diagnostics support
-that choice on grounds independent of the book: on the same problem the
-quadrilateral returns an axial resultant of exactly zero on a vertical
-section, where the constant-strain triangle leaves 23 to 86 kN, and it
-halves the discrepancy between the measured tension resultant and statics,
-from -7.5 to -3.4 per cent.
+Solves the deep beam on a 40x20 mesh of four-node elements with four
+integration points, under displacement control, for theta = 0 to 0.40 and
+delta = 2.0, 3.5 and 5.0 mm. The stored file was afterwards re-converged to
+a 4 N residual by validation/femu/phaseA_csfm.py, which keeps the output of
+this script as oracle/q4_fields_theta_400N.npz.
 
-Two corrections established while diagnosing the triangular reference are
-carried into the identification that uses these fields, and are recorded
-here because neither is visible in the code:
+Writes oracle/q4_fields_theta.npz (displacement, load factor and residual
+per theta and delta, with xy and quads).
 
-  * the concrete carries no tension in the CSFM, so at the strains reached
-    in the tie band the yielded bar carries essentially all of it, and the
-    deterioration parameter scales close to the whole tension resultant
-    rather than a small share of it;
-  * the bearing reaction is not centred on the support. It concentrates
-    towards the inner edge, placing its centroid near 363 mm rather than
-    the nominal 250 mm, which is a moment-arm error of 113 mm and was the
-    entire apparent deficit in sectional moment.
-
-Output: q4_fields_theta.npz, same schema as the triangular family.
+Run:  python oracle/generate_q4_fields.py
 """
 from __future__ import annotations
 
@@ -33,8 +21,8 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import q4_oracle as q                                                      # noqa: E402
-from arclength_oracle import Material                                      # noqa: E402
+import q4_oracle as q
+from arclength_oracle import Material
 
 RHO_NOM = 0.012
 THETA = [0.0, 0.10, 0.20, 0.30, 0.40]

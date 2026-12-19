@@ -1,14 +1,87 @@
 {
  "independent": {
-  "a90_pct": 10.0,
-  "a90_95_pct": 10.0
+  "a90_pct": 20.0,
+  "a90_95_pct": 20.0,
+  "a90_pct_interpolated": 14.594594594594597,
+  "a90_95_pct_interpolated": 16.15154608241692,
+  "kind_a90": "interpolated",
+  "kind_a90_95": "interpolated",
+  "theta_pct": [
+   10.0,
+   20.0,
+   30.0,
+   40.0
+  ],
+  "pod": [
+   0.815,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "lower_bound_95": [
+   0.7639195524964694,
+   0.9851329607687279,
+   0.9851329607687279,
+   0.9851329607687279
+  ],
+  "n_trials": 200
  },
  "gauge length": {
   "a90_pct": 20.0,
-  "a90_95_pct": 20.0
+  "a90_95_pct": 20.0,
+  "a90_pct_interpolated": 16.07843137254902,
+  "a90_95_pct_interpolated": 17.122629300558554,
+  "kind_a90": "interpolated",
+  "kind_a90_95": "interpolated",
+  "theta_pct": [
+   10.0,
+   20.0,
+   30.0,
+   40.0
+  ],
+  "pod": [
+   0.745,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "lower_bound_95": [
+   0.6892622869439966,
+   0.9851329607687279,
+   0.9851329607687279,
+   0.9851329607687279
+  ],
+  "n_trials": 200
  },
  "isotropic": {
   "a90_pct": 30.0,
-  "a90_95_pct": 40.0
+  "a90_95_pct": 30.0,
+  "a90_pct_interpolated": 22.500000000000004,
+  "a90_95_pct_interpolated": 25.930975039239915,
+  "kind_a90": "interpolated",
+  "kind_a90_95": "interpolated",
+  "theta_pct": [
+   10.0,
+   20.0,
+   30.0,
+   40.0
+  ],
+  "pod": [
+   0.465,
+   0.875,
+   0.975,
+   0.985
+  ],
+  "lower_bound_95": [
+   0.4051741461178388,
+   0.8298072741246233,
+   0.9481566608797095,
+   0.9616902915014307
+  ],
+  "n_trials": 200
+ },
+ "_meta": {
+  "convention": "a90/95 is the smallest TESTED loss whose one-sided Clopper-Pearson lower 95 % bound on POD reaches 0.90 (k = round(POD * n)); the interpolated value is given beside it",
+  "source": "pod.json"
  }
 }

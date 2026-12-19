@@ -1,25 +1,15 @@
-"""The cross-model family from the REGULARISED alternative model.
+"""Cross-model fields from the regularized fixed smeared-crack model.
 
-The fields in fields_crossmodel.npz were generated before the compressive
-descending branch of fixed_crack_oracle.py was crack-band regularised. On
-that version the theta = 0 capacity at delta = 3.5 mm moved 25 per cent
-between 40x20 and 80x40, and on 80x40 the capacity ROSE with damage, so the
-27.8 pp identification offset was measured against a generator that had not
-earned the authority the comparison gives it. This module regenerates the
-same deterioration family from the regularised model on three meshes, so
-that (a) monotonicity of capacity in theta can be verified on every mesh
-and (b) mesh convergence of the theta = 0 capacity is measured rather than
-asserted, before the identification is re-run.
+Solves the states theta = 0 to 0.40 at delta = 3.5 mm on the 40x20, 60x30 and
+80x40 meshes with the crack-band regularized compressive law of
+fixed_crack_oracle.py. Displacements on the 50 mm measurement grid are stored
+for 40x20 and 80x40 only; 60x30 gives a mesh-convergence point. The stored
+fields are re-converged to a 4 N residual by validation/femu/phaseA_fx.py.
 
-The 50 mm measurement grid coincides with generator nodes on 40x20 (every
-node) and 80x40 (every second node); on 60x30 it does not, so that mesh
-contributes the convergence point only and no u_ on the measurement grid is
-stored for it. Nothing else about the generation is changed from
-generate_crossmodel_fields.py.
+Reads oracle/fields_theta.npz.
+Writes oracle/fields_crossmodel_reg.npz.
 
-Output: fields_crossmodel_reg.npz, saved incrementally after every field.
-
-Run:  python generate_crossmodel_reg.py
+Run:  python oracle/generate_crossmodel_reg.py
 """
 from __future__ import annotations
 
@@ -31,20 +21,19 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import fixed_crack_oracle as FX                                            # noqa: E402
+import fixed_crack_oracle as FX
 
 RHO_NOM = 0.012
 THETA = [0.0, 0.10, 0.20, 0.30, 0.40]
 DELTA = 3.5
 MESHES = [(40, 20), (60, 30), (80, 40)]
-REF_NX, REF_NY = 40, 20            # the measurement grid, 50 mm spacing
+REF_NX, REF_NY = 40, 20  # measurement grid, 50 mm spacing
 OUT = HERE / "fields_crossmodel_reg.npz"
 
 
 def sample_indices(nx: int, ny: int) -> np.ndarray | None:
-    """Generator node numbers on the 41 by 21 measurement grid, or None
-    when the grids do not coincide (60x30). A silent half-cell offset would
-    look exactly like model error, so nothing is ever interpolated."""
+    """Node numbers of the 41 by 21 measurement grid on this mesh, or None
+    when the grids do not coincide (60x30)."""
     if nx % REF_NX or ny % REF_NY:
         return None
     rx, ry = nx // REF_NX, ny // REF_NY
@@ -58,8 +47,6 @@ def main() -> None:
     out = {"xy": xy_ref, "theta_true": np.array(THETA),
            "deltas": np.array([DELTA]), "rho_nom": np.array([RHO_NOM]),
            "gc_nmm": np.array([FX.GC])}
-    # theta = 0 on every mesh first, so mesh convergence is measurable
-    # before the damaged states are in.
     jobs = [(nx, ny, 0.0) for nx, ny in MESHES]
     jobs += [(nx, ny, th) for nx, ny in MESHES for th in THETA[1:]]
     t0 = time.time()

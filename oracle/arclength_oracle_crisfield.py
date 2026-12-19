@@ -1,38 +1,15 @@
-"""Crisfield cylindrical arc-length path-follower for the deep beam.
+"""Arc-length and Newton reference solutions for the deep beam.
 
-Independent load-controlled continuation reference for the post-peak
-descending branch. The secant-Picard reference of `arclength_oracle.py`
-drives the solve in *displacement* control: it prescribes the load-patch
-deflection delta and reads the reaction off the assembled secant stiffness.
-This module instead keeps the load a free unknown (the load factor lambda)
-and follows the equilibrium curve with a *cylindrical arc-length*
-predictor-corrector and full-residual Newton iterations.
+Follows the load-deflection curve of the deep beam, including the descending
+branch, with the constitutive map of arclength_oracle.py and a consistent
+tangent from central finite differences (not clipped positive definite). Two
+solvers are run: Levenberg-Marquardt damped Newton under displacement control
+and Crisfield cylindrical arc-length under load control.
 
-Two solvers agreeing on the descending branch under fundamentally
-different continuation schemes -- prescribed-displacement Picard vs
-load-controlled arc-length Newton -- is the path-following validation
-previously deferred.
+Writes oracle/deepbeam_crisfield.json and
+oracle/deepbeam_crisfield_arclength.json.
 
-Why a CONSISTENT TANGENT (not the secant operator):
-  Load-controlled arc-length must traverse the limit point. At the limit
-  point the consistent tangent K_T = d F_int / d u becomes singular and
-  then indefinite; that sign change is exactly what lets the predictor
-  reverse lambda onto the descending branch. The secant operator that
-  `arclength_oracle.py::membrane()` returns is clipped positive-definite
-  (E_i in [Emin, Ec0]) and therefore NEVER sees the limit point -- a pure
-  secant operator cannot follow the descending branch under load control.
-
-  We obtain K_T by finite-differencing the *same* validated branched
-  constitutive map `membrane()` (the clean numpy CSFM map shared with the
-  displacement-controlled reference), element by element, with NO
-  positive-definite clipping so the assembled K_T stays indefinite past
-  the peak. The constitutive map is therefore identical to the secant
-  reference; only the solver (arc-length Newton vs displacement Picard)
-  and its linearisation (consistent FD tangent vs clipped secant) differ.
-
-Numerical scheme -- Crisfield's cylindrical arc-length form:
-  K_T(u) du = lambda * F_ref - F_int(u)        (Newton)
-  ||u_{n+1} - u_start||^2 = (Delta l)^2         (cylindrical constraint)
+Run:  python oracle/arclength_oracle_crisfield.py
 """
 from __future__ import annotations
 
@@ -44,14 +21,13 @@ import numpy as np
 from scipy.sparse import coo_matrix, csr_matrix
 from scipy.sparse.linalg import spsolve
 
-# Reuse the existing problem + mesh + the validated branched membrane.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from arclength_oracle import Material, Mesh, Problem, build_mesh, membrane
 
 
 def _sigma(ex: float, ey: float, gxy: float,
            rho_x: float, rho_y: float, mat: Material) -> np.ndarray:
-    """Global-frame stress vector from the validated branched membrane."""
+    """Global-frame stress vector [sx, sy, txy] from membrane()."""
     sigma, _, _ = membrane(ex, ey, gxy, rho_x, rho_y, mat)
     return sigma
 
@@ -59,9 +35,10 @@ def _sigma(ex: float, ey: float, gxy: float,
 def _tangent_fd(ex: float, ey: float, gxy: float,
                 rho_x: float, rho_y: float, mat: Material,
                 h: float = 1e-7) -> tuple[np.ndarray, np.ndarray]:
-    """Consistent 3x3 tangent K_T = d sigma / d eps by central finite
-    differences of the branched membrane. No positive-definite clipping:
-    the tangent is allowed to go indefinite (that is the point)."""
+    """Stress and 3x3 tangent d sigma / d eps by central differences.
+
+    Not clipped, so the tangent may be indefinite past the peak.
+    """
     eps = np.array([ex, ey, gxy], dtype=float)
     sigma = _sigma(ex, ey, gxy, rho_x, rho_y, mat)
     D = np.zeros((3, 3))
@@ -76,8 +53,7 @@ def _tangent_fd(ex: float, ey: float, gxy: float,
 
 def assemble_tangent(u: np.ndarray, prob: Problem, mesh: Mesh
                      ) -> tuple[csr_matrix, np.ndarray]:
-    """Assemble the consistent (possibly indefinite) global tangent K_T
-    and internal force F_int at displacement state u."""
+    """Global tangent K_T (possibly indefinite) and internal force at u."""
     ndof = mesh.ndof
     t = prob.thickness
     n_e = len(mesh.tris)
@@ -108,9 +84,7 @@ def assemble_tangent(u: np.ndarray, prob: Problem, mesh: Mesh
 
 
 def assemble_internal(u: np.ndarray, prob: Problem, mesh: Mesh) -> np.ndarray:
-    """Internal force vector only (no tangent). One membrane evaluation per
-    element -- ~6x cheaper than `assemble_tangent`, used inside the Newton
-    line search where only the residual is needed."""
+    """Internal force vector at u, without the tangent."""
     F_int = np.zeros(mesh.ndof)
     t = prob.thickness
     for e, (nodes, rx, ry) in enumerate(mesh.tris):
@@ -126,15 +100,11 @@ def assemble_internal(u: np.ndarray, prob: Problem, mesh: Mesh) -> np.ndarray:
 
 @dataclass
 class DCPoint:
-    """One displacement-controlled equilibrium point."""
     delta: float
     lam: float
     newton_iters: int
     converged: bool
     resid: float
-    # the converged displacement field, kept so callers can interrogate the
-    # state at a limit point without re-solving to reach it. Optional and
-    # defaulted, so existing constructions are unaffected.
     u: object = None
 
 
@@ -143,25 +113,10 @@ def newton_displacement_control(
         delta_max: float = 10.0, n_steps: int = 40,
         newton_tol_rel: float = 5e-4, newton_max_iter: int = 120,
         lm_tries: int = 25, verbose: bool = True) -> list[DCPoint]:
-    """Levenberg-Marquardt-damped consistent-tangent Newton under
-    DISPLACEMENT control, mirroring the secant-Picard reference's control
-    scheme so the two solvers can be compared apples-to-apples (same
-    prescribed load-patch deflection, independent linearisation).
+    """Damped Newton under displacement control of the load patch.
 
-    The load-patch y-DOFs are prescribed to -delta (rigid bearing, as in
-    `arclength_oracle.py`); the load factor is read from the patch reaction
-    lambda = -sum(F_int_patch) / P_ref.
-
-    Why LM damping (not plain / line-search Newton): once the cracked
-    membrane softens, the consistent tangent goes near-singular and plain
-    Newton produces a huge, wrong step that no line search can rescue (it
-    stalls with the residual pinned at ~1e6). Adding a diagonal shift
-    mu*scale*I makes the step a robust interpolation between the Newton
-    direction (small mu) and scaled gradient descent (large mu); mu is
-    raised until the step reduces the residual and lowered on success.
-    This is the analogue of the secant reference's 0.30 relaxation, but
-    built on the *consistent* tangent, so it remains an independent
-    linearisation of the same equilibrium.
+    The patch y-DOFs are set to -delta (mm); the load factor is
+    lam = -sum(F_int on the patch) / P_ref.
     """
     from scipy.sparse import diags
 
@@ -180,7 +135,7 @@ def newton_displacement_control(
         u[mesh.fixed] = 0.0
         for d in patch_y:
             u[d] = -float(delta)
-        mu = 1e-3                       # reset damping each step
+        mu = 1e-3
 
         rn = float(np.linalg.norm(assemble_internal(u, prob, mesh)[free]))
         converged = False
@@ -247,12 +202,10 @@ def crisfield_solve(prob: Problem, mesh: Mesh,
                     newton_max_iter: int = 25,
                     max_cuts: int = 6
                     ) -> list[CrisfieldPoint]:
-    """Cylindrical arc-length predictor-corrector with full-residual
-    Newton on the consistent FD tangent.
+    """Cylindrical arc-length predictor-corrector with Newton corrections.
 
-    `arc` is the arc-length increment in the free-DOF displacement norm
-    (units: mm, Euclidean over all free DOFs). Adaptive step cutting
-    halves `arc` for a step that fails to converge.
+    arc is the step length in mm, Euclidean over the free DOFs; a step that
+    does not converge is retried at half the length.
     """
     ndof = mesh.ndof
     free = ~mesh.fixed
@@ -262,7 +215,7 @@ def crisfield_solve(prob: Problem, mesh: Mesh,
 
     u = np.zeros(ndof)
     lam = 0.0
-    du_prev = None                      # previous converged free increment
+    du_prev = None
     history: list[CrisfieldPoint] = []
 
     step = 0
@@ -271,7 +224,6 @@ def crisfield_solve(prob: Problem, mesh: Mesh,
         u_start = u.copy()
         lam_start = lam
 
-        # ---- Predictor: solve K_T du_t = F_ref ----
         K_T, _ = assemble_tangent(u, prob, mesh)
         du_t = np.zeros(ndof)
         du_t[free] = _solve_free(K_T, F_ref, free)
@@ -280,8 +232,6 @@ def crisfield_solve(prob: Problem, mesh: Mesh,
             print("  [predictor] singular tangent, stopping")
             break
 
-        # Sign control: align with the previous converged increment so
-        # lambda reverses automatically once K_T turns indefinite.
         if du_prev is None:
             sign = 1.0
         else:
@@ -290,9 +240,8 @@ def crisfield_solve(prob: Problem, mesh: Mesh,
         dlam = sign * arc_step / norm_t
         u[free] = u_start[free] + dlam * du_t[free]
         lam = lam_start + dlam
-        du_pred = (dlam * du_t[free]).copy()    # predictor increment
+        du_pred = (dlam * du_t[free]).copy()
 
-        # ---- Corrector: Newton enforcing equilibrium + arc constraint ----
         converged = False
         r_norm = np.inf
         inew = 0
@@ -308,7 +257,6 @@ def crisfield_solve(prob: Problem, mesh: Mesh,
             du_r = np.zeros(ndof)
             du_r[free] = _solve_free(K_T, F_ref, free)
 
-            # cylindrical constraint ||(u - u_start) + du_bar + dl*du_r||^2 = arc^2
             p = (u[free] - u_start[free]) + du_bar[free]
             a = float(du_r[free] @ du_r[free])
             b = 2.0 * float(p @ du_r[free])
@@ -317,14 +265,11 @@ def crisfield_solve(prob: Problem, mesh: Mesh,
             if a < 1e-30:
                 dl = 0.0
             elif disc < 0.0:
-                # no real intersection: minimise constraint residual
                 dl = -b / (2.0 * a)
             else:
                 sq = np.sqrt(disc)
                 r1 = (-b + sq) / (2.0 * a)
                 r2 = (-b - sq) / (2.0 * a)
-                # choose the root keeping the increment aligned with the
-                # predictor (avoids doubling back on the path)
                 d1 = p + r1 * du_r[free]
                 d2 = p + r2 * du_r[free]
                 dl = r1 if float(d1 @ du_pred) >= float(d2 @ du_pred) else r2
@@ -333,7 +278,6 @@ def crisfield_solve(prob: Problem, mesh: Mesh,
             lam = lam + dl
 
         if not converged and arc_step > arc / (2 ** max_cuts):
-            # step cut: restore and retry with a smaller arc
             u = u_start.copy()
             lam = lam_start
             arc_step *= 0.5
@@ -352,7 +296,6 @@ def crisfield_solve(prob: Problem, mesh: Mesh,
                   f"delta_y={delta_y:7.3f} mm  newton={inew}  "
                   f"arc={arc_step:.3f}{flag}")
 
-        # gently grow the arc back toward nominal after a successful step
         if converged and inew <= 4:
             arc_step = min(arc, arc_step * 1.3)
         step += 1
@@ -370,8 +313,6 @@ def main() -> None:
     print(f"Crisfield-C1: deep beam, ndof={mesh.ndof}, "
           f"F_ref_sum={np.sum(mesh.F_ref[1::2]):.1f} N")
 
-    # ---- Primary cross-check: displacement control (matches the secant
-    # reference's control scheme; independent consistent-tangent LM solver).
     print("\n[displacement control] LM-damped consistent-tangent Newton")
     dc = newton_displacement_control(prob, mesh, delta_max=10.0, n_steps=40)
     dc_out = [{"delta": float(p.delta), "lam": float(p.lam),
@@ -385,9 +326,6 @@ def main() -> None:
     print(f"-> deepbeam_crisfield.json ({len(dc_out)} pts, displacement "
           f"control), peak lam = {max(dlam):.3f}")
 
-    # ---- Secondary: load-controlled cylindrical arc-length (records the
-    # load-control limit point, which differs from displacement control
-    # under unregularised softening -- see module docstring).
     print("\n[load control] cylindrical arc-length")
     arc = crisfield_solve(prob, mesh, arc=4.0, n_steps=80)
     arc_out = [{"delta": float(p.delta), "lam": float(p.lam),

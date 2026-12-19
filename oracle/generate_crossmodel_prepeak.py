@@ -1,18 +1,16 @@
-"""The same alternative-model family, taken before its own limit point.
+"""Fixed-crack cross-model fields at 2.0 mm deflection, before the limit point.
 
-The fields in fields_crossmodel.npz are read at a 3.5 mm deflection, the
-station the study reports everywhere else. The alternative model turns out
-to reach its limit point near 2.9 mm, so those states sit within a few per
-cent of its peak, and on the finer mesh well past it. Two things then
-differ at once, the form of the model and where on its own equilibrium path
-the measurement is taken, and a single comparison cannot separate them.
+Solves the fixed-crack model at 2.0 mm deflection for every section loss theta
+of the cross-model family, so that both models are on the rising branch (the
+fixed-crack limit point is near 2.9 mm). The script
+validation/femu/phaseA_fx.py afterwards re-converges the output to a 4 N
+residual and keeps this version as oracle/fields_crossmodel_prepeak_400N.npz.
 
-This module removes the second difference. The same family is generated at
-a 2.0 mm deflection, where both models are still on the rising branch, so
-the comparison is like for like. Whatever survives here is the cost of the
-model form alone.
+Reads oracle/fields_theta.npz.
+Writes oracle/fields_crossmodel_prepeak.npz (same layout as
+fields_crossmodel.npz).
 
-Output: fields_crossmodel_prepeak.npz, same schema as the 3.5 mm family.
+Run:  python oracle/generate_crossmodel_prepeak.py
 """
 from __future__ import annotations
 
@@ -24,11 +22,11 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import fixed_crack_oracle as FX                                            # noqa: E402
-from generate_crossmodel_fields import (RHO_NOM, THETA, sample_indices)    # noqa: E402
+import fixed_crack_oracle as FX
+from generate_crossmodel_fields import (RHO_NOM, THETA, sample_indices)
 
 DELTA = 2.0
-NX, NY = 40, 20                # nodes coincide with the measurement grid
+NX, NY = 40, 20
 OUT = HERE / "fields_crossmodel_prepeak.npz"
 
 

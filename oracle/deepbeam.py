@@ -1,6 +1,8 @@
-"""Deep-beam problem instance — same geometry/reinforcement as
-Research/P2/pinn/problem.py::DeepBeam, expressed as a `Problem` for the
-oracle solver."""
+"""Deep-beam problem instance for the reference solver.
+
+Span 2000 mm, depth 1000 mm, thickness 300 mm, midspan load on a 200 mm plate,
+tie reinforcement ratio 0.012 in the bottom 150 mm band.
+"""
 from __future__ import annotations
 
 from arclength_oracle import Material, Problem

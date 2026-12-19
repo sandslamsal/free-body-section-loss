@@ -1,0 +1,39 @@
+{
+  "written": "2026-09-19, BEFORE any strain value was digitized and before any recovered theta was computed",
+  "purpose": "Pre-registered identification protocol for the Davis, Hoult & Scott (2017) corroded-beam fibre strain. Nothing below may be changed after recovered values are seen; deviations must be reported as deviations.",
+  "estimator": {
+    "formula": "theta_hat = 1 - T_ref / (E_s A_s eps_test) = 1 - eps_ref / eps_test",
+    "eps": "fibre strain averaged over the window BEFORE forming the ratio",
+    "reference": "control beam of the same sleeve series at the same applied load (BS-C for BS-01/BS-05; BL-C for BL-01/BL-05); same geometry and loading, so equal load means equal moment at the section and T_ref = E_s A_s eps_ref fixes the lever arm without assuming it",
+    "bars_elastic_check": "only readings with eps_ref < eps_y,nominal = 450 MPa / 200 GPa = 2250 microstrain everywhere in the window are used (loads <= 100 kN)",
+    "E_s_and_A_s": "cancel in the ratio; not needed"
+  },
+  "section_of_interest": {
+    "centre_m": 1.000,
+    "justification": "Corrosion was induced along the whole bottom bars except under the end sleeves (Sec 3.1: 'no corrosion occurred in the bars underneath the sleeves'; BS-01 uniform, BS-05 distributed plus minor pitting, Sec 4.1), so the corroded zone is the full span between the sleeves and no location is preferred by the corrosion; the moment is maximal at midspan (three-point bending, point load at 1.0 m), where the strain and therefore the signal-to-noise ratio are largest. Window centred at x = 1.000 m on the plotted axis (0 = left support, 2.0 m = right support)."
+  },
+  "crack_spacing_rule": "s = median spacing of adjacent local maxima of the BS-C nylon 60 kN profile within 0.2 to 1.8 m having prominence > 50 microstrain, rounded to 10 mm. Stated in the source? No (checked: neither the article nor the thesis states a crack spacing), so estimated from peak spacing; stirrup spacing 150 mm reported for comparison.",
+  "windows": ["point (curve value at x = 1.000 m)", "0.5 s", "1 s", "2 s"],
+  "descriptive_extra": "full-span mean (0 to 2 m) reported for the bond signature only, not as an identification",
+  "primary": {
+    "fibre": "interior nylon fibre on a bottom bar (the only fibre the authors use for control-vs-corroded comparison)",
+    "pairs": [
+      {"test": "BS-01", "ref": "BS-C", "loads_kN": [20, 60, 100], "figure": "article Fig 9 = thesis Fig 4.30"},
+      {"test": "BS-05", "ref": "BS-C", "loads_kN": [20, 60, 100], "figure": "article Fig 10 = thesis Fig 4.31"}
+    ],
+    "digitization_source": "publisher high-resolution figure (ars.els-cdn.com gr9_lrg / gr10_lrg) as primary; thesis figure digitized independently as the error estimate"
+  },
+  "null_test": {
+    "pair": "BL-C (theta = 0) vs BS-C (theta = 0) at 100 kN, nylon, thesis Figs 4.21 and 4.26 (before the first BL-C shear crack)",
+    "meaning": "a sister-beam reference with zero loss on both sides; any nonzero theta_hat is the between-specimen floor of the sister-beam protocol"
+  },
+  "secondary": [
+    {"id": "S1a", "test": "BS-01 at 80 kN (thesis Fig 4.27, nylon)", "ref": "BS-C nylon at 80 kN, not published: linear interpolation in load between the 60 and 100 kN readings. Deviation from protocol (reference not measured at equal load)."},
+    {"id": "S1b", "test": "BL-01 at 80 kN (thesis Fig 4.27, nylon)", "ref": "BL-C nylon at 80 kN, not published: 0.8 x the BL-C 100 kN reading (proportional scaling). Deviation from protocol. The scaling error is estimated on BS-C by comparing eps(60) with 0.6 eps(100)."},
+    {"id": "S2", "fibre": "polyimide", "pairs": ["BS-01 (article Fig 8b) vs BS-C (article Fig 8a) at 20, 40, 60, 80 kN", "BS-05 (thesis Fig 4.29) vs BS-C (article Fig 8a) at 20, 40, 60, 80 kN"], "variants": ["as plotted", "with zero-strain dropouts (< 20 microstrain where the control exceeds 300 microstrain) removed before averaging"], "note": "authors call the corroded polyimide readings 'seemingly unreliable'; reported as secondary only"}
+  ],
+  "not_identifiable": {"BL-05": "no strain profile for BL-05 is published in the article or the thesis"},
+  "comparison": "theta_hat against the weighed mass loss of the same beam: bar A, bar B and their average (Table 1); which bar carries the plotted fibre is not stated",
+  "uncertainty": "delta theta = (1 - theta_hat) * sqrt((d_ref/eps_ref)^2 + (d_test/eps_test)^2), with d = window-mean difference between the two independent renderings of the same curve",
+  "rules": ["no window or load tuning", "all loads and all windows reported", "no outlier removal in the primary analysis"]
+}

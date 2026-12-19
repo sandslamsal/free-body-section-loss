@@ -1,30 +1,14 @@
-"""Strain fields at known deterioration states, across load level.
+"""Reference strain fields at known section loss theta, across load level.
 
-Instance A needs what no experiment supplies: fields on a structure whose
-deterioration is known exactly. The displacement-controlled solver gives
-them.
+Solves the deep beam with the consistent-tangent Newton scheme under
+displacement control for theta = 0 to 0.40 and load-patch deflections
+delta = 1.0 to 7.0 mm. The stored file was afterwards re-converged to a 4 N
+residual by validation/femu/phaseA_csfm.py, which keeps the output of this
+script as oracle/fields_theta_400N.npz.
 
-The sweep is two-dimensional by design. The first attempt generated fields
-only at a 2 mm service deflection, chosen because an owner instruments a
-structure that is standing rather than one being loaded to failure. That
-choice turned out to matter more than expected: at 2 mm the section is
-largely uncracked, the steel carries a small share of the tension, and the
-deterioration is nearly invisible. Whether identification is possible is
-therefore not a property of the method alone but of the load level at
-which the measurement is taken, so load level is swept as an independent
-variable rather than fixed.
+Writes oracle/fields_theta.npz, keyed by theta and delta.
 
-The solver is the consistent-tangent Newton scheme under displacement
-control, NOT the secant Picard iteration that the surrounding study uses
-for its load-deflection curves. The distinction is not cosmetic here.
-Identification reconciles measured strain against statics on a free body,
-so it presumes the field it is given actually satisfies equilibrium; the
-secant scheme converges to a clipped fixed point that does not, and
-checking sectional equilibrium on its fields showed the internal moment
-falling 29 % short of the applied moment. A field carrying that error
-cannot support an identification whose whole content is a force balance.
-
-Output: fields_theta.npz, indexed by (theta, delta).
+Run:  python oracle/generate_fields.py
 """
 from __future__ import annotations
 
@@ -34,12 +18,12 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from arclength_oracle import build_mesh                                   # noqa: E402
-from arclength_oracle_crisfield import newton_displacement_control        # noqa: E402
-from oracle_rho_sweep import deepbeam_rho, RHO_NOM                        # noqa: E402
+from arclength_oracle import build_mesh
+from arclength_oracle_crisfield import newton_displacement_control
+from oracle_rho_sweep import deepbeam_rho, RHO_NOM
 
 THETA_TRUE = [0.0, 0.10, 0.20, 0.30, 0.40]
-DELTAS = [1.0, 2.0, 3.5, 5.0, 7.0]      # service through to near the peak
+DELTAS = [1.0, 2.0, 3.5, 5.0, 7.0]
 N_STEPS_PER_MM = 8
 
 

@@ -1,0 +1,1104 @@
+{
+ "tol_N": 4.0,
+ "states": [
+  {
+   "file": "fields_crossmodel.npz",
+   "key": "40x20_0.00_3.5",
+   "law": "see phaseA_fx.log",
+   "lam_old": 1.4654788398493535,
+   "resid_old": 1217.0460360300983,
+   "conv_old": 0.0,
+   "unconv_old": [
+    292,
+    560
+   ],
+   "lam_new": 1.4572352355253935,
+   "resid_new": 1.5065906703022824,
+   "conv_new": true,
+   "route": "reported from the swapped file; see phaseA_fx.log for the route",
+   "strip_max_pct": 3.3886610275810227,
+   "strip_rms_pct": 0.9415988594487611
+  },
+  {
+   "file": "fields_crossmodel.npz",
+   "key": "40x20_0.10_3.5",
+   "law": "see phaseA_fx.log",
+   "lam_old": 1.4142210430259037,
+   "resid_old": 399.9189004927364,
+   "conv_old": 1.0,
+   "unconv_old": [
+    170,
+    560
+   ],
+   "lam_new": 1.393065089735525,
+   "resid_new": 1.2727128502073495,
+   "conv_new": true,
+   "route": "reported from the swapped file; see phaseA_fx.log for the route",
+   "strip_max_pct": 10.588210532232186,
+   "strip_rms_pct": 2.4444264962952684
+  },
+  {
+   "file": "fields_crossmodel.npz",
+   "key": "40x20_0.20_3.5",
+   "law": "see phaseA_fx.log",
+   "lam_old": 1.3376168605155117,
+   "resid_old": 344.80736084621066,
+   "conv_old": 1.0,
+   "unconv_old": [
+    89,
+    560
+   ],
+   "lam_new": 1.3201523658551497,
+   "resid_new": 1.2833054967314868,
+   "conv_new": true,
+   "route": "reported from the swapped file; see phaseA_fx.log for the route",
+   "strip_max_pct": 8.42101639340941,
+   "strip_rms_pct": 1.933801179617598
+  },
+  {
+   "file": "fields_crossmodel.npz",
+   "key": "40x20_0.30_3.5",
+   "law": "see phaseA_fx.log",
+   "lam_old": 1.2447860312663648,
+   "resid_old": 387.5727958059609,
+   "conv_old": 1.0,
+   "unconv_old": [
+    39,
+    560
+   ],
+   "lam_new": 1.2259723882912117,
+   "resid_new": 3.795963846174314,
+   "conv_new": true,
+   "route": "reported from the swapped file; see phaseA_fx.log for the route",
+   "strip_max_pct": 15.32951249343929,
+   "strip_rms_pct": 3.9259926353183445
+  },
+  {
+   "file": "fields_crossmodel.npz",
+   "key": "40x20_0.40_3.5",
+   "law": "see phaseA_fx.log",
+   "lam_old": 1.1670928835114929,
+   "resid_old": 366.5214638324155,
+   "conv_old": 1.0,
+   "unconv_old": [
+    27,
+    560
+   ],
+   "lam_new": 1.1495302690696454,
+   "resid_new": 2.619390799336981,
+   "conv_new": true,
+   "route": "reported from the swapped file; see phaseA_fx.log for the route",
+   "strip_max_pct": 5.59721244300283,
+   "strip_rms_pct": 1.3010107766470809
+  },
+  {
+   "file": "fields_crossmodel.npz",
+   "key": "80x40_0.00_3.5",
+   "law": "see phaseA_fx.log",
+   "lam_old": 1.100583324385307,
+   "resid_old": 1958.605822581557,
+   "conv_old": 0.0,
+   "unconv_old": [
+    147,
+    560
+   ],
+   "lam_new": 1.0991632652198196,
+   "resid_new": 1756.0241672959464,
+   "conv_new": false,
+   "route": "reported from the swapped file; see phaseA_fx.log for the route",
+   "strip_max_pct": 2.2612808259695925,
+   "strip_rms_pct": 0.46034188102090956
+  },
+  {
+   "file": "fields_crossmodel.npz",
+   "key": "80x40_0.10_3.5",
+   "law": "see phaseA_fx.log",
+   "lam_old": 1.1115297043296852,
+   "resid_old": 1085.242999556783,
+   "conv_old": 0.0,
+   "unconv_old": [
+    164,
+    560
+   ],
+   "lam_new": 1.10801108764306,
+   "resid_new": 749.3290577419134,
+   "conv_new": false,
+   "route": "reported from the swapped file; see phaseA_fx.log for the route",
+   "strip_max_pct": 497.9672921495055,
+   "strip_rms_pct": 135.72535141562687
+  },
+  {
+   "file": "fields_crossmodel.npz",
+   "key": "80x40_0.20_3.5",
+   "law": "see phaseA_fx.log",
+   "lam_old": 1.1451919109342992,
+   "resid_old": 381.0920016279666,
+   "conv_old": 1.0,
+   "unconv_old": [
+    41,
+    560
+   ],
+   "lam_new": 1.108704695128154,
+   "resid_new": 3.7190465267154487,
+   "conv_new": true,
+   "route": "reported from the swapped file; see phaseA_fx.log for the route",
+   "strip_max_pct": 18.42686678765984,
+   "strip_rms_pct": 2.864235361353713
+  },
+  {
+   "file": "fields_crossmodel.npz",
+   "key": "80x40_0.30_3.5",
+   "law": "see phaseA_fx.log",
+   "lam_old": 1.09696571986223,
+   "resid_old": 573.4427936161383,
+   "conv_old": 0.0,
+   "unconv_old": [
+    140,
+    560
+   ],
+   "lam_new": 1.0770316170543337,
+   "resid_new": 324.14674686125875,
+   "conv_new": false,
+   "route": "reported from the swapped file; see phaseA_fx.log for the route",
+   "strip_max_pct": 4.058732203515806,
+   "strip_rms_pct": 0.663065266948911
+  },
+  {
+   "file": "fields_crossmodel.npz",
+   "key": "80x40_0.40_3.5",
+   "law": "see phaseA_fx.log",
+   "lam_old": 1.0324602327297816,
+   "resid_old": 390.41144868894145,
+   "conv_old": 1.0,
+   "unconv_old": [
+    24,
+    560
+   ],
+   "lam_new": 1.0124680363939236,
+   "resid_new": 201.46114692925818,
+   "conv_new": false,
+   "route": "reported from the swapped file; see phaseA_fx.log for the route",
+   "strip_max_pct": 2.793374482256877,
+   "strip_rms_pct": 0.7514247923256422
+  },
+  {
+   "file": "fields_crossmodel_reg.npz",
+   "key": "40x20_0.00_3.5",
+   "law": "see phaseA_fx.log",
+   "lam_old": 1.5301309363973257,
+   "resid_old": 369.35267600337744,
+   "conv_old": 1.0,
+   "unconv_old": [
+    205,
+    560
+   ],
+   "lam_new": 1.5085616151559,
+   "resid_new": 1.3055982691142458,
+   "conv_new": true,
+   "route": "reported from the swapped file; see phaseA_fx.log for the route",
+   "strip_max_pct": 9.708190616086364,
+   "strip_rms_pct": 2.6225008111046546
+  },
+  {
+   "file": "fields_crossmodel_reg.npz",
+   "key": "40x20_0.10_3.5",
+   "law": "see phaseA_fx.log",
+   "lam_old": 1.448285294563645,
+   "resid_old": 345.9701445007975,
+   "conv_old": 1.0,
+   "unconv_old": [
+    142,
+    560
+   ],
+   "lam_new": 1.430642025552245,
+   "resid_new": 2.583824692844966,
+   "conv_new": true,
+   "route": "reported from the swapped file; see phaseA_fx.log for the route",
+   "strip_max_pct": 10.239873976682011,
+   "strip_rms_pct": 2.7138183896154944
+  },
+  {
+   "file": "fields_crossmodel_reg.npz",
+   "key": "40x20_0.20_3.5",
+   "law": "see phaseA_fx.log",
+   "lam_old": 1.3713556802963143,
+   "resid_old": 346.71607398950874,
+   "conv_old": 1.0,
+   "unconv_old": [
+    62,
+    560
+   ],
+   "lam_new": 1.352375121848456,
+   "resid_new": 1.765519898202924,
+   "conv_new": true,
+   "route": "reported from the swapped file; see phaseA_fx.log for the route",
+   "strip_max_pct": 9.959723089372165,
+   "strip_rms_pct": 2.417992042657807
+  },
+  {
+   "file": "fields_crossmodel_reg.npz",
+   "key": "40x20_0.30_3.5",
+   "law": "see phaseA_fx.log",
+   "lam_old": 1.2817308706504003,
+   "resid_old": 352.154675787605,
+   "conv_old": 1.0,
+   "unconv_old": [
+    45,
+    560
+   ],
+   "lam_new": 1.265093326569976,
+   "resid_new": 3.314314308518706,
+   "conv_new": true,
+   "route": "reported from the swapped file; see phaseA_fx.log for the route",
+   "strip_max_pct": 38.82935620674337,
+   "strip_rms_pct": 9.13723761248299
+  },
+  {
+   "file": "fields_crossmodel_reg.npz",
+   "key": "40x20_0.40_3.5",
+   "law": "see phaseA_fx.log",
+   "lam_old": 1.218781855380553,
+   "resid_old": 957.5940300222804,
+   "conv_old": 0.0,
+   "unconv_old": [
+    36,
+    560
+   ],
+   "lam_new": 1.1830873235942583,
+   "resid_new": 2.162279052902495,
+   "conv_new": true,
+   "route": "reported from the swapped file; see phaseA_fx.log for the route",
+   "strip_max_pct": 24.659504627453465,
+   "strip_rms_pct": 5.214772355888164
+  },
+  {
+   "file": "fields_crossmodel_reg.npz",
+   "key": "60x30_0.00_3.5",
+   "law": "see phaseA_fx.log",
+   "lam_old": 1.4172290213119372,
+   "resid_old": 393.4199688708807,
+   "conv_old": 1.0,
+   "unconv_old": [
+    346,
+    560
+   ],
+   "lam_new": 1.385282447490641,
+   "resid_new": 9.786508785932234,
+   "conv_new": false,
+   "route": "reported from the swapped file; see phaseA_fx.log for the route"
+  },
+  {
+   "file": "fields_crossmodel_reg.npz",
+   "key": "60x30_0.10_3.5",
+   "law": "see phaseA_fx.log",
+   "lam_old": 1.606791419328551,
+   "resid_old": 11977.914427096357,
+   "conv_old": 0.0,
+   "unconv_old": [
+    342,
+    560
+   ],
+   "lam_new": 1.4722225295006361,
+   "resid_new": 2621.6638078685814,
+   "conv_new": false,
+   "route": "reported from the swapped file; see phaseA_fx.log for the route"
+  },
+  {
+   "file": "fields_crossmodel_reg.npz",
+   "key": "60x30_0.20_3.5",
+   "law": "see phaseA_fx.log",
+   "lam_old": 1.2761351684366908,
+   "resid_old": 353.68740804115976,
+   "conv_old": 1.0,
+   "unconv_old": [
+    48,
+    560
+   ],
+   "lam_new": 1.2483578245658018,
+   "resid_new": 0.7459338123462088,
+   "conv_new": true,
+   "route": "reported from the swapped file; see phaseA_fx.log for the route"
+  },
+  {
+   "file": "fields_crossmodel_reg.npz",
+   "key": "60x30_0.30_3.5",
+   "law": "see phaseA_fx.log",
+   "lam_old": 1.1903724822707564,
+   "resid_old": 576.018699941265,
+   "conv_old": 0.0,
+   "unconv_old": [
+    91,
+    560
+   ],
+   "lam_new": 1.149072755794984,
+   "resid_new": 3.7394864654689957,
+   "conv_new": true,
+   "route": "reported from the swapped file; see phaseA_fx.log for the route"
+  },
+  {
+   "file": "fields_crossmodel_reg.npz",
+   "key": "60x30_0.40_3.5",
+   "law": "see phaseA_fx.log",
+   "lam_old": 1.1183036930599468,
+   "resid_old": 383.52186863914727,
+   "conv_old": 1.0,
+   "unconv_old": [
+    15,
+    560
+   ],
+   "lam_new": 1.082582967267784,
+   "resid_new": 3.7664066292882135,
+   "conv_new": true,
+   "route": "reported from the swapped file; see phaseA_fx.log for the route"
+  },
+  {
+   "file": "fields_crossmodel_reg.npz",
+   "key": "80x40_0.00_3.5",
+   "law": "see phaseA_fx.log",
+   "lam_old": 1.5539534590766122,
+   "resid_old": 384.41668432584197,
+   "conv_old": 1.0,
+   "unconv_old": [
+    38,
+    560
+   ],
+   "lam_new": 1.513323744805247,
+   "resid_new": 3.816338058633522,
+   "conv_new": true,
+   "route": "reported from the swapped file; see phaseA_fx.log for the route",
+   "strip_max_pct": 38.846633557348405,
+   "strip_rms_pct": 6.12487233795314
+  },
+  {
+   "file": "fields_crossmodel_reg.npz",
+   "key": "80x40_0.10_3.5",
+   "law": "see phaseA_fx.log",
+   "lam_old": 1.4754766610231702,
+   "resid_old": 380.0946265602257,
+   "conv_old": 1.0,
+   "unconv_old": [
+    116,
+    560
+   ],
+   "lam_new": 1.4528332928083512,
+   "resid_new": 169.96057938866136,
+   "conv_new": false,
+   "route": "reported from the swapped file; see phaseA_fx.log for the route",
+   "strip_max_pct": 52.14726288869738,
+   "strip_rms_pct": 8.778814536914824
+  },
+  {
+   "file": "fields_crossmodel_reg.npz",
+   "key": "80x40_0.20_3.5",
+   "law": "see phaseA_fx.log",
+   "lam_old": 1.378590991996796,
+   "resid_old": 398.3231569754055,
+   "conv_old": 1.0,
+   "unconv_old": [
+    32,
+    560
+   ],
+   "lam_new": 1.3331864069120405,
+   "resid_new": 3.8555926954144075,
+   "conv_new": true,
+   "route": "reported from the swapped file; see phaseA_fx.log for the route",
+   "strip_max_pct": 38.49354361774173,
+   "strip_rms_pct": 8.267185218480604
+  },
+  {
+   "file": "fields_crossmodel_reg.npz",
+   "key": "80x40_0.30_3.5",
+   "law": "see phaseA_fx.log",
+   "lam_old": 1.2878353488415646,
+   "resid_old": 389.14339006359455,
+   "conv_old": 1.0,
+   "unconv_old": [
+    147,
+    560
+   ],
+   "lam_new": 1.244634901804073,
+   "resid_new": 3.390702345093742,
+   "conv_new": true,
+   "route": "reported from the swapped file; see phaseA_fx.log for the route",
+   "strip_max_pct": 52.604958087931145,
+   "strip_rms_pct": 11.759806693159106
+  },
+  {
+   "file": "fields_crossmodel_reg.npz",
+   "key": "80x40_0.40_3.5",
+   "law": "see phaseA_fx.log",
+   "lam_old": 1.2105820778428624,
+   "resid_old": 391.5456365720643,
+   "conv_old": 1.0,
+   "unconv_old": [
+    34,
+    560
+   ],
+   "lam_new": 1.1677662805413282,
+   "resid_new": 3.5305362752587106,
+   "conv_new": true,
+   "route": "reported from the swapped file; see phaseA_fx.log for the route",
+   "strip_max_pct": 58.084627922595246,
+   "strip_rms_pct": 10.982973116190438
+  },
+  {
+   "file": "fields_crossmodel_prepeak.npz",
+   "key": "40x20_0.00_2.0",
+   "law": "old",
+   "lam_old": 1.4268741748269937,
+   "resid_old": 380.32879604978854,
+   "conv_old": 1.0,
+   "unconv_old": [
+    146,
+    320
+   ],
+   "lam_new": 1.4099018800872831,
+   "resid_new": 1.2854478542291197,
+   "resid_check": 1.2854478542291197,
+   "conv_new": true,
+   "iters": 16,
+   "route": "final station re-converged",
+   "attempts": [
+    [
+     "final station",
+     1.2854478542291197
+    ]
+   ],
+   "replay": {
+    "lam": 1.4268741748269937,
+    "resid": 380.32879604978854,
+    "conv": true,
+    "seconds": 54.49479079246521,
+    "max_du_vs_stored": 0.0
+   },
+   "seconds": 55.01750373840332,
+   "intermediate_resid_N": [],
+   "last_converged_station": 319,
+   "n_stations": 320,
+   "strip_max_pct": 8.031095934538587,
+   "strip_rms_pct": 2.0852008355889318
+  },
+  {
+   "file": "fields_crossmodel_prepeak.npz",
+   "key": "40x20_0.10_2.0",
+   "law": "old",
+   "lam_old": 1.356758628979839,
+   "resid_old": 341.8020530810336,
+   "conv_old": 1.0,
+   "unconv_old": [
+    89,
+    320
+   ],
+   "lam_new": 1.3395686583993547,
+   "resid_new": 2.0762541042638225,
+   "resid_check": 2.0762541042638225,
+   "conv_new": true,
+   "iters": 21,
+   "route": "final station re-converged",
+   "attempts": [
+    [
+     "final station",
+     2.0762541042638225
+    ]
+   ],
+   "replay": {
+    "lam": 1.356758628979839,
+    "resid": 341.8020530810336,
+    "conv": true,
+    "seconds": 53.86498808860779,
+    "max_du_vs_stored": 0.0
+   },
+   "seconds": 54.494933128356934,
+   "intermediate_resid_N": [],
+   "last_converged_station": 319,
+   "n_stations": 320,
+   "strip_max_pct": 8.855547968255681,
+   "strip_rms_pct": 2.2611488036702325
+  },
+  {
+   "file": "fields_crossmodel_prepeak.npz",
+   "key": "40x20_0.20_2.0",
+   "law": "old",
+   "lam_old": 1.2885447554833531,
+   "resid_old": 324.32835153058204,
+   "conv_old": 1.0,
+   "unconv_old": [
+    17,
+    320
+   ],
+   "lam_new": 1.27140707492462,
+   "resid_new": 3.369048957893944,
+   "resid_check": 3.369048957893944,
+   "conv_new": true,
+   "iters": 14,
+   "route": "final station re-converged",
+   "attempts": [
+    [
+     "final station",
+     3.369048957893944
+    ]
+   ],
+   "replay": {
+    "lam": 1.2885447554833531,
+    "resid": 324.32835153058204,
+    "conv": true,
+    "seconds": 27.13538098335266,
+    "max_du_vs_stored": 0.0
+   },
+   "seconds": 27.60753297805786,
+   "intermediate_resid_N": [],
+   "last_converged_station": 319,
+   "n_stations": 320,
+   "strip_max_pct": 12.376145730985833,
+   "strip_rms_pct": 2.8395529977637297
+  },
+  {
+   "file": "fields_crossmodel_prepeak.npz",
+   "key": "40x20_0.30_2.0",
+   "law": "old",
+   "lam_old": 1.210316962292687,
+   "resid_old": 354.9229948088843,
+   "conv_old": 1.0,
+   "unconv_old": [
+    21,
+    320
+   ],
+   "lam_new": 1.190510426173701,
+   "resid_new": 1.4436661512797875,
+   "resid_check": 1.4436661512797875,
+   "conv_new": true,
+   "iters": 19,
+   "route": "final station re-converged",
+   "attempts": [
+    [
+     "final station",
+     1.4436661512797875
+    ]
+   ],
+   "replay": {
+    "lam": 1.210316962292687,
+    "resid": 354.9229948088843,
+    "conv": true,
+    "seconds": 25.22623109817505,
+    "max_du_vs_stored": 0.0
+   },
+   "seconds": 25.89582920074463,
+   "intermediate_resid_N": [],
+   "last_converged_station": 319,
+   "n_stations": 320,
+   "strip_max_pct": 12.718682420125655,
+   "strip_rms_pct": 2.951797632159411
+  },
+  {
+   "file": "fields_crossmodel_prepeak.npz",
+   "key": "40x20_0.40_2.0",
+   "law": "old",
+   "lam_old": 1.1564714369891653,
+   "resid_old": 379.46051065498966,
+   "conv_old": 1.0,
+   "unconv_old": [
+    22,
+    320
+   ],
+   "lam_new": 1.1357383645442332,
+   "resid_new": 1.7231247479227232,
+   "resid_check": 1.7231247479227232,
+   "conv_new": true,
+   "iters": 7,
+   "route": "last increment at 1/4 from 1.99375 mm, 4 stations, 2 intermediate stations short of tolerance (worst 56 N)",
+   "attempts": [
+    [
+     "final station",
+     49.04532078478037
+    ],
+    [
+     "last increment at 1/4",
+     1.7231247479227232
+    ]
+   ],
+   "replay": {
+    "lam": 1.1564714369891653,
+    "resid": 379.46051065498966,
+    "conv": true,
+    "seconds": 27.32851505279541,
+    "max_du_vs_stored": 0.0
+   },
+   "seconds": 31.016788244247437,
+   "intermediate_resid_N": [
+    56.31773661352217,
+    42.107303712461274,
+    0.2663642376288251
+   ],
+   "last_converged_station": 319,
+   "n_stations": 320,
+   "strip_max_pct": 29.54021309176421,
+   "strip_rms_pct": 4.5088864637556565
+  },
+  {
+   "file": "fields_crossmodel_low.npz",
+   "key": "40x20_0.00_1.0",
+   "law": "old",
+   "lam_old": 1.1861409123686208,
+   "resid_old": 562.8165921448272,
+   "conv_old": 0.0,
+   "unconv_old": [
+    32,
+    160
+   ],
+   "lam_new": 1.1707461933762016,
+   "resid_new": 3.9718251371366065,
+   "resid_check": 3.9718251371366065,
+   "conv_new": true,
+   "iters": 3,
+   "route": "last increment at 1/64 from 0.99375 mm, 64 stations, 23 intermediate stations short of tolerance (worst 6073 N)",
+   "attempts": [
+    [
+     "final station",
+     562.8165921448272
+    ],
+    [
+     "last increment at 1/4",
+     442.34122075957276
+    ],
+    [
+     "last increment at 1/16",
+     427.6252642455748
+    ],
+    [
+     "last increment at 1/64",
+     3.9718251371366065
+    ]
+   ],
+   "replay": {
+    "lam": 1.1861409123686208,
+    "resid": 562.8165921448272,
+    "conv": false,
+    "seconds": 17.823596000671387,
+    "max_du_vs_stored": 0.0
+   },
+   "seconds": 41.42534422874451,
+   "intermediate_resid_N": [
+    641.2069611029801,
+    804.233431556516,
+    975.7970081128466,
+    1178.9726543600261,
+    1424.0961506077986,
+    1726.8045657120597,
+    2099.350121403454,
+    2557.613214995308,
+    2733.7508386961667,
+    3234.817079399889,
+    3450.7301992038792,
+    3663.296031278324,
+    3876.167828315939,
+    4093.3602011163466,
+    4316.187897828484,
+    4542.271288958294,
+    4743.526704086261,
+    4951.261321972507,
+    5163.50076341553,
+    5382.898559534672,
+    5607.357306339299,
+    5837.898076693076,
+    6073.12288309725,
+    2.900473582646463,
+    3.6182650481441794,
+    2.5534467648776897,
+    3.4086618123874657,
+    3.9164197311121405,
+    2.6742702652373413,
+    3.484602596414159,
+    3.964810956038816,
+    2.6941122777952855,
+    3.4969486314351217,
+    3.972607526172031,
+    2.6972654082838163,
+    3.498823432602725,
+    3.9736994506235153,
+    2.6976598943994516,
+    3.4989473291665525,
+    3.973667642309884,
+    2.697589689828088,
+    3.4987766944221304,
+    3.9734472585159355,
+    2.6974419389684487,
+    3.4985569160815264,
+    3.9731952105195667,
+    2.6972809916349036,
+    3.4983285201301735,
+    3.9729372382134582,
+    2.6971175007897967,
+    3.498098157087863,
+    3.9726837978103773,
+    2.698028643207739,
+    3.497964493387788,
+    3.9724780200819416,
+    2.696849991586311,
+    3.4977112955254923,
+    3.972244308179696,
+    2.696706144296982,
+    3.4974925064188103,
+    3.9719914364153164,
+    2.6965441777471257,
+    3.4972620890448174
+   ],
+   "last_converged_station": 147,
+   "n_stations": 160,
+   "strip_max_pct": 12.408370118875748,
+   "strip_rms_pct": 2.569286587276991
+  },
+  {
+   "file": "fields_crossmodel_low.npz",
+   "key": "40x20_0.10_1.0",
+   "law": "old",
+   "lam_old": 1.172632857552373,
+   "resid_old": 4403.354059258226,
+   "conv_old": 0.0,
+   "unconv_old": [
+    25,
+    160
+   ],
+   "lam_new": 1.1486481105849664,
+   "resid_new": 3.0019891412209563,
+   "resid_check": 3.0019891412209563,
+   "conv_new": true,
+   "iters": 6,
+   "route": "from station 138 at 1/4 from 0.86250 mm, 88 stations, 31 intermediate stations short of tolerance (worst 7878 N)",
+   "attempts": [
+    [
+     "final station",
+     4403.354059257805
+    ],
+    [
+     "last increment at 1/4",
+     3124.5806556860994
+    ],
+    [
+     "last increment at 1/16",
+     3641.8255860176773
+    ],
+    [
+     "last increment at 1/64",
+     4732.075662229661
+    ],
+    [
+     "from station 138 at 1/4",
+     3.0019891412209563
+    ]
+   ],
+   "replay": {
+    "lam": 1.172632857552373,
+    "resid": 4403.354059258226,
+    "conv": false,
+    "seconds": 19.591963052749634,
+    "max_du_vs_stored": 0.0
+   },
+   "seconds": 110.87475991249084,
+   "intermediate_resid_N": [
+    242.15194286240276,
+    373.74089327930926,
+    467.16642842977404,
+    1001.6523470342869,
+    1598.546665019069,
+    2941.0913751900657,
+    3881.5923823619646,
+    2533.200162443989,
+    1726.2240045684164,
+    596.452653576496,
+    721.0673851145973,
+    1670.3497539636162,
+    2979.219732586615,
+    4178.1924304980375,
+    5982.338914617515,
+    845.5844919569294,
+    371.9557569046988,
+    621.396090422574,
+    1785.1946543362537,
+    2965.777965930357,
+    3363.8515064018998,
+    3825.2754617238825,
+    4136.15109510404,
+    4627.245527035553,
+    4641.644833716558,
+    4896.232985094992,
+    5471.530578489212,
+    6276.79668194409,
+    7877.627685215129,
+    5056.429101773931,
+    3293.3028974011445,
+    1.0583601004390983,
+    2.736908497620595,
+    2.8857845614603326,
+    2.904673961268191,
+    2.913422185984303,
+    0.6100657219553882,
+    2.7132399914378342,
+    3.656505951871703,
+    1.994763385237418,
+    2.8306430515831043,
+    2.867794653671262,
+    1.4046854561763409,
+    3.8711615493839986,
+    2.891909985423704,
+    2.8775849001573763,
+    2.8980336998302563,
+    2.902961137282099,
+    2.912193088771451,
+    2.9107829183650273,
+    2.9027268358765625,
+    2.909286589922292,
+    2.9144025249982817,
+    2.948978239987864,
+    3.1307905248161036,
+    0.6141616046610652,
+    0.575831245326882,
+    2.7469738343164383,
+    0.0726064608687485,
+    2.7322122278953946,
+    2.9524189132144647,
+    3.4365914772803596,
+    3.6905367757698646,
+    2.3913659486198418,
+    2.9559322071465064,
+    2.9861998670027927,
+    3.104078278632944,
+    0.6378103952686038,
+    3.3286222434683155,
+    3.0051923679096024,
+    3.6858070838149675,
+    3.0773322142536514,
+    3.124863254315376,
+    3.4522033225444244,
+    3.898922548119727,
+    3.067520281861613,
+    3.0320501905975075,
+    2.9804834007853054,
+    2.9933930975964507,
+    3.0000543314417856,
+    3.019949434621615,
+    3.1448890690011,
+    3.0234903373713897,
+    2.824911866853908,
+    1.3834005629390813,
+    3.1266545279165108,
+    2.8981553931057
+   ],
+   "last_converged_station": 138,
+   "n_stations": 160,
+   "strip_max_pct": 491.6050481232431,
+   "strip_rms_pct": 153.2401867236755
+  },
+  {
+   "file": "fields_crossmodel_low.npz",
+   "key": "40x20_0.20_1.0",
+   "law": "old",
+   "lam_old": 1.1555627295491389,
+   "resid_old": 1297.9195199633639,
+   "conv_old": 0.0,
+   "unconv_old": [
+    14,
+    160
+   ],
+   "lam_new": 1.1064076791737614,
+   "resid_new": 3.6362457062944777,
+   "resid_check": 3.6362457062944777,
+   "conv_new": true,
+   "iters": 3,
+   "route": "last increment at 1/64 from 0.99375 mm, 64 stations, 50 intermediate stations short of tolerance (worst 5011 N)",
+   "attempts": [
+    [
+     "final station",
+     1297.919519963315
+    ],
+    [
+     "last increment at 1/4",
+     4682.579637949042
+    ],
+    [
+     "last increment at 1/16",
+     1027.986557415626
+    ],
+    [
+     "last increment at 1/64",
+     3.6362457062944777
+    ]
+   ],
+   "replay": {
+    "lam": 1.1555627295491389,
+    "resid": 1297.9195199633639,
+    "conv": false,
+    "seconds": 15.508179903030396,
+    "max_du_vs_stored": 0.0
+   },
+   "seconds": 52.64275574684143,
+   "intermediate_resid_N": [
+    903.2007990968709,
+    1000.2393430259701,
+    1060.822046603278,
+    1067.481156226979,
+    1102.574259928948,
+    1140.6280474516525,
+    1239.7878832697847,
+    1356.5710186521558,
+    1405.9048131137079,
+    1484.3676548386359,
+    1556.087758233347,
+    1589.3370984847127,
+    1666.9286206082072,
+    1783.8450670758562,
+    2111.6807142656917,
+    2538.1734790061882,
+    2731.622455712698,
+    2946.4779833257344,
+    3208.314023199406,
+    3307.4203241396435,
+    3403.057066505154,
+    3625.5286345582376,
+    3654.717733687537,
+    3717.2378894294197,
+    3785.4448609257415,
+    3947.7301755233966,
+    4080.0441087640256,
+    4215.500797578762,
+    4360.169069399085,
+    3616.7945084065586,
+    3699.0354145153697,
+    3856.6011613949627,
+    4128.835238552627,
+    4270.6722049824575,
+    4430.251401182657,
+    4622.253046230195,
+    4808.4781032079745,
+    5011.046771680841,
+    3364.188190116352,
+    1151.00693299528,
+    1187.945476138162,
+    1299.8472481875508,
+    1670.9391459379706,
+    1884.5896209232703,
+    2230.9425625641793,
+    2356.6398415809053,
+    2501.918182871414,
+    2658.762768284684,
+    2559.709298659702,
+    2582.762330536213,
+    0.7191853883113655,
+    3.4387716975342157,
+    2.7412555862972465,
+    3.436844583145172,
+    3.9471046952176927,
+    2.8398938427252953,
+    3.619140541118017,
+    2.6935835905512535,
+    3.5218996506195785,
+    2.6481845693649246,
+    3.491796717440617,
+    3.9983784888642098,
+    2.865453827430136
+   ],
+   "last_converged_station": 158,
+   "n_stations": 160,
+   "strip_max_pct": 34.58608720506328,
+   "strip_rms_pct": 7.879794563837475
+  },
+  {
+   "file": "fields_crossmodel_low.npz",
+   "key": "40x20_0.30_1.0",
+   "law": "old",
+   "lam_old": 1.147833488006358,
+   "resid_old": 459.2563299729603,
+   "conv_old": 0.0,
+   "unconv_old": [
+    7,
+    160
+   ],
+   "lam_new": 1.1052659260374949,
+   "resid_new": 2.9731895585176993,
+   "resid_check": 2.9731895585176993,
+   "conv_new": true,
+   "iters": 5,
+   "route": "last increment at 1/16 from 0.99375 mm, 16 stations, 13 intermediate stations short of tolerance (worst 7540 N)",
+   "attempts": [
+    [
+     "final station",
+     459.25632997292297
+    ],
+    [
+     "last increment at 1/4",
+     897.4115530430042
+    ],
+    [
+     "last increment at 1/16",
+     2.9731895585176993
+    ]
+   ],
+   "replay": {
+    "lam": 1.147833488006358,
+    "resid": 459.2563299729603,
+    "conv": false,
+    "seconds": 10.804349899291992,
+    "max_du_vs_stored": 0.0
+   },
+   "seconds": 22.610625743865967,
+   "intermediate_resid_N": [
+    240.52451345854345,
+    307.62192141064446,
+    984.4730799084078,
+    1731.3649908029965,
+    2187.3009550973215,
+    2912.121391921763,
+    4095.933521177644,
+    4550.253472598231,
+    5199.768612224219,
+    6850.850752151375,
+    7540.020850601331,
+    1453.4550556271083,
+    730.0895667195043,
+    3.3326166901697345,
+    2.9999047965631718
+   ],
+   "last_converged_station": 159,
+   "n_stations": 160,
+   "strip_max_pct": 16.38372939745097,
+   "strip_rms_pct": 3.4860403079814097
+  },
+  {
+   "file": "fields_crossmodel_low.npz",
+   "key": "40x20_0.40_1.0",
+   "law": "old",
+   "lam_old": 1.0741941204402672,
+   "resid_old": 393.63311527583136,
+   "conv_old": 1.0,
+   "unconv_old": [
+    13,
+    160
+   ],
+   "lam_new": 1.0520941403042694,
+   "resid_new": 2.927672549038749,
+   "resid_check": 2.927672549038749,
+   "conv_new": true,
+   "iters": 12,
+   "route": "final station re-converged",
+   "attempts": [
+    [
+     "final station",
+     2.927672549038749
+    ]
+   ],
+   "replay": {
+    "lam": 1.0741941204402672,
+    "resid": 393.63311527583136,
+    "conv": true,
+    "seconds": 12.83784818649292,
+    "max_du_vs_stored": 0.0
+   },
+   "seconds": 13.105143070220947,
+   "intermediate_resid_N": [],
+   "last_converged_station": 159,
+   "n_stations": 160,
+   "strip_max_pct": 4.532707367154851,
+   "strip_rms_pct": 0.9284962924426664
+  }
+ ],
+ "minutes": 1.5525964657465616
+}

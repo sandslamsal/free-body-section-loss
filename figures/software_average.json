@@ -1,0 +1,105 @@
+{
+ "what": "a software average over point readings against a physical gauge of the same length, on the synthesized bonded-fibre profile",
+ "fields": "fields_theta.npz",
+ "theta": 0.4,
+ "delta_mm": 3.5,
+ "ell_mm": 260.0,
+ "s_rm_mm": 288.32209355099667,
+ "phi_mm": 12.393546707863734,
+ "eps_mean": 0.006079252338401817,
+ "sig_sr_MPa": 533.5172876034932,
+ "n_phase": 24,
+ "n_quad": 20001,
+ "rows": {
+  "1": {
+   "pitch_mm": 1.0,
+   "n_readings": 260,
+   "worst_err_pct": 0.010505722665204675,
+   "mean_err_pct": 0.0019847051004183883
+  },
+  "2": {
+   "pitch_mm": 2.0,
+   "n_readings": 130,
+   "worst_err_pct": 0.048639477926281684,
+   "mean_err_pct": 0.009154625746913893
+  },
+  "5": {
+   "pitch_mm": 5.0,
+   "n_readings": 52,
+   "worst_err_pct": 0.19988548014174853,
+   "mean_err_pct": 0.06907322983484247
+  },
+  "10": {
+   "pitch_mm": 10.0,
+   "n_readings": 26,
+   "worst_err_pct": 1.2812109836241992,
+   "mean_err_pct": 0.6333882732393478
+  },
+  "25": {
+   "pitch_mm": 25.0,
+   "n_readings": 10,
+   "worst_err_pct": 24.519720888304626,
+   "mean_err_pct": 6.510227260802542
+  },
+  "50": {
+   "pitch_mm": 50.0,
+   "n_readings": 5,
+   "worst_err_pct": 45.56394348552027,
+   "mean_err_pct": 14.67189086836422
+  },
+  "100": {
+   "pitch_mm": 100.0,
+   "n_readings": 3,
+   "worst_err_pct": 95.11872308809082,
+   "mean_err_pct": 47.225158039606534
+  }
+ },
+ "rows_smooth_profile": {
+  "1": {
+   "pitch_mm": 1.0,
+   "n_readings": 260,
+   "worst_err_pct": 0.0010008673005742032,
+   "mean_err_pct": 0.00025563776941264245
+  },
+  "2": {
+   "pitch_mm": 2.0,
+   "n_readings": 130,
+   "worst_err_pct": 0.004003842273525469,
+   "mean_err_pct": 0.0010226702305770232
+  },
+  "5": {
+   "pitch_mm": 5.0,
+   "n_readings": 52,
+   "worst_err_pct": 0.02502463104852816,
+   "mean_err_pct": 0.006391888254368051
+  },
+  "10": {
+   "pitch_mm": 10.0,
+   "n_readings": 26,
+   "worst_err_pct": 0.10009882519399824,
+   "mean_err_pct": 0.025567653761654215
+  },
+  "25": {
+   "pitch_mm": 25.0,
+   "n_readings": 10,
+   "worst_err_pct": 4.25371145911626,
+   "mean_err_pct": 1.2524895508070477
+  },
+  "50": {
+   "pitch_mm": 50.0,
+   "n_readings": 5,
+   "worst_err_pct": 8.718524734961061,
+   "mean_err_pct": 2.0571410700628814
+  },
+  "100": {
+   "pitch_mm": 100.0,
+   "n_readings": 3,
+   "worst_err_pct": 22.75538880382274,
+   "mean_err_pct": 3.916389369710909
+  }
+ },
+ "stations_mm": [
+  400.0,
+  900.0
+ ]
+}

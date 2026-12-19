@@ -1,36 +1,8 @@
-"""Post-peak CSFM oracle for P3 — displacement-controlled Picard driver.
+"""Displacement-controlled CSFM reference solver on constant-strain triangles.
 
-The production solver `src/core/csfm/continuum.ts` is load-controlled: it
-advances lambda on a fixed schedule and Picard-iterates the secant
-`membrane()` stiffness. At the limit point the secant Jacobian goes
-singular, Picard stalls, and the solver returns `Capacity reached at load
-factor ≈ ...` — the post-peak softening branch is unreachable because
-lambda is the wrong parameter past the peak.
-
-This module is the methods reference for P3. It uses the same cracked
-rotating-compression-field constitutive map as `continuum.ts::membrane()`
-but drives the solve in *displacement* control: the y-displacement at the
-load patch is prescribed to delta_n, the corresponding reaction R is read
-off the internal force, and lambda_n = -R / P_ref. Past the peak, delta
-keeps growing while lambda drops — that descending branch is the P3
-reference curve.
-
-NumPy-only on purpose: it is a *third* independent constitutive
-implementation alongside `continuum.ts` (TypeScript) and
-`csfm_constitutive.py` (PyTorch). Two independent implementations agreeing
-is stronger evidence than one validated against itself.
-
-Known limitations of the current driver:
-  - The curve is noisy past the peak (Picard at fixed delta wanders between
-    solution basins). Smooth post-hoc before using as a PINN reference.
-  - Strain softening localises into one element row under the load (mesh-
-    dependent). Crack-band scaling would cure it; not implemented.
-
-Math sources (line-anchored, 2026-05-22):
-  - membrane map           : src/core/csfm/continuum.ts L208-272
-  - parabola-rectangle law : src/core/csfm/constitutive.ts (parabolaRectParams)
-  - softening k_c2         : src/core/csfm/constitutive.ts (softeningKc2)
-  - secant D + clamps      : src/core/csfm/continuum.ts L229-269
+Cracked rotating compression field membrane with secant stiffness, solved by
+Picard iteration at a prescribed load-patch deflection; the load factor is
+the patch reaction divided by P_ref.
 """
 from __future__ import annotations
 
@@ -42,15 +14,9 @@ import numpy as np
 EPS = 1e-12
 
 
-# --------------------------------------------------------------------------- #
-# Constitutive primitives
-# --------------------------------------------------------------------------- #
-
-
 @dataclass(frozen=True)
 class Material:
-    """CSFM material constants. Mirrors `CsfmMaterial` in
-    Research/P2/pinn/csfm_constitutive.py."""
+    """CSFM material constants; stresses in MPa."""
 
     fc: float = 30.0
     lam: float = 1.0
@@ -106,7 +72,8 @@ def membrane(
     rho_x: float, rho_y: float,
     mat: Material, soften: bool = True,
 ) -> tuple[np.ndarray, np.ndarray, dict]:
-    """Cracked rotating-compression-field stress + 3x3 secant D."""
+    """Stress [sigma_x, sigma_y, tau_xy], 3x3 secant D and a diagnostics dict
+    for the cracked rotating compression field at one strain state."""
     eav = 0.5 * (ex + ey)
     rad = float(np.hypot(0.5 * (ex - ey), 0.5 * gxy))
     e1 = eav + rad
@@ -166,19 +133,12 @@ def membrane(
     return sigma, D, diag
 
 
-# --------------------------------------------------------------------------- #
-# Mesh + boundary application (CST triangles, identical layout to continuum.ts)
-# --------------------------------------------------------------------------- #
-
-
 @dataclass(frozen=True)
 class Problem:
-    """Rectangular CSFM D-region problem. Coordinates in mm, y up.
+    """Rectangular D-region problem; coordinates in mm, y up.
 
-    Supports the standard deep-beam configuration (pin/roller patches
-    on the bottom edge) and a fully clamped left-face configuration
-    (corbel-style cantilever bracket). For the latter set
-    ``clamped_left = True`` and pass an empty ``supports`` tuple."""
+    supports holds (x, fix_x, fix_y) bearing patches on the bottom edge;
+    clamped_left = True fixes the whole left face (corbel)."""
 
     L: float
     H: float
@@ -192,7 +152,7 @@ class Problem:
     P_ref: float
     supports: tuple[tuple[float, bool, bool], ...]
     mat: Material
-    clamped_left: bool = False     # clamp every node on the x = 0 face
+    clamped_left: bool = False
 
 
 @dataclass
@@ -203,7 +163,7 @@ class Mesh:
     tris: list[tuple[np.ndarray, float, float]]
     B: list[np.ndarray]
     area: list[float]
-    load_dofs: list[int]               # y-DOFs of the load patch nodes
+    load_dofs: list[int]
     fixed: np.ndarray
     F_ref: np.ndarray
 
@@ -273,14 +233,9 @@ def build_mesh(prob: Problem) -> Mesh:
                 load_dofs=load_node_ids, fixed=fixed, F_ref=F_ref)
 
 
-# --------------------------------------------------------------------------- #
-# Assembly + displacement-controlled Picard
-# --------------------------------------------------------------------------- #
-
-
 def assemble(u: np.ndarray, prob: Problem, mesh: Mesh,
              soften: bool = True) -> tuple[np.ndarray, np.ndarray]:
-    """Assemble global secant K and internal force F_int from u."""
+    """Global secant stiffness K and internal force F_int at displacement u."""
     ndof = mesh.ndof
     K = np.zeros((ndof, ndof))
     F_int = np.zeros(ndof)
@@ -305,8 +260,8 @@ def picard_displacement_controlled(
     max_iter: int = 200, tol: float = 2e-3, relax: float = 0.30,
     stall_window: int = 20, soften: bool = True,
 ) -> tuple[bool, float, np.ndarray]:
-    """One displacement-controlled Picard solve at prescribed load-patch
-    deflection delta (positive magnitude; applied as -delta in y)."""
+    """Picard solve at load-patch deflection delta (positive, applied as -delta
+    in y). Returns (converged, load factor, u)."""
     ndof = mesh.ndof
     load_dofs = [2 * n + 1 for n in mesh.load_dofs]
     prescribed = np.zeros(ndof, dtype=bool)
@@ -349,11 +304,6 @@ def picard_displacement_controlled(
     return converged, lam, u
 
 
-# --------------------------------------------------------------------------- #
-# Driver: sweep delta and trace the lambda-delta curve through the limit point
-# --------------------------------------------------------------------------- #
-
-
 @dataclass
 class CurvePoint:
     delta: float
@@ -363,7 +313,7 @@ class CurvePoint:
 
 def field_diagnostics(u: np.ndarray, prob: Problem, mesh: Mesh,
                       soften: bool = True) -> dict:
-    """Per-element scalars used to diagnose failure progression."""
+    """Largest |e2|, smallest kc2 and largest e1 over all elements."""
     max_e2_mag = 0.0
     min_kc2 = 1.0
     max_e1 = 0.0
@@ -385,7 +335,9 @@ def trace_curve(
     prob: Problem, mesh: Mesh, delta_max: float, n_steps: int = 50,
     soften: bool = True, verbose: bool = False,
 ) -> tuple[list[CurvePoint], np.ndarray, list[dict]]:
-    """Sweep delta from 0 to delta_max in n_steps equal increments."""
+    """Sweep delta from 0 to delta_max in n_steps equal increments.
+
+    Returns (curve points, final u, per-step diagnostics)."""
     u = np.zeros(mesh.ndof)
     curve: list[CurvePoint] = []
     diags: list[dict] = []

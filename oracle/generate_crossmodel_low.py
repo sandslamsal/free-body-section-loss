@@ -1,23 +1,17 @@
-"""The alternative-model family at a low load level, for the incremental test.
+"""Cross-model reference fields at a load-patch deflection of 1.0 mm.
 
-The fixed smeared-crack family already exists at 3.5 mm
-(fields_crossmodel.npz) and at 2.0 mm (fields_crossmodel_prepeak.npz). Both
-of those stations sit within a few per cent of this model's own limit point,
-which is near 2.9 mm, so the load carried barely differs between them: at
-theta = 0 the load factor rises only from 1.427 to 1.466 across the pair.
-An identification posed on the CHANGE between two levels would then be
-dividing by a load increment that is nearly zero, and the failure it
-reported would be a failure of the station choice rather than of the idea.
+Solves the fixed smeared-crack model on the 40 by 20 grid for the same
+section losses as oracle/generate_crossmodel_fields.py, at about two thirds
+of the peak load, for identification on the change between two load levels.
+The stored file was generated with the unregularized compressive descent
+(law 'old' in validation/femu/fx_reconv.py) and re-converged to a 4 N
+residual by validation/femu/phaseA_fx.py, which keeps the earlier file as
+fields_crossmodel_low_400N.npz.
 
-This module adds a third station at 1.0 mm. It is chosen because it is
-roughly a third of the way to the limit point, well inside the converged
-range of the model (the load factor there is about two thirds of peak and
-the trace has not yet lost a single step), and because the reference family
-already has a stored 1.0 mm field, so the pair (1.0, 3.5) can be formed for
-both generators with nothing interpolated.
+Reads oracle/fields_theta.npz.
+Writes oracle/fields_crossmodel_low.npz.
 
-Output: fields_crossmodel_low.npz, same schema as the other two families.
-Generated once and never regenerated.
+Run:  python oracle/generate_crossmodel_low.py
 """
 from __future__ import annotations
 
@@ -29,11 +23,11 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import fixed_crack_oracle as FX                                            # noqa: E402
-from generate_crossmodel_fields import RHO_NOM, THETA, sample_indices      # noqa: E402
+import fixed_crack_oracle as FX
+from generate_crossmodel_fields import RHO_NOM, THETA, sample_indices
 
 DELTA = 1.0
-NX, NY = 40, 20                # nodes coincide with the measurement grid
+NX, NY = 40, 20
 OUT = HERE / "fields_crossmodel_low.npz"
 
 

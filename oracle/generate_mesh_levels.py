@@ -1,13 +1,13 @@
-"""Fields at theta = 0.20, delta = 3.5 on a ladder of meshes.
+"""Reference field at theta = 0.20, delta = 3.5 mm on one refinement level.
 
-The referee asks what the discretisation-driven part of the displaced
-minimiser does under refinement, and two levels cannot show a trend. The
-reference solve is 40x20 and a 60x30 solve already costs about an hour, so
-the ladder is extended downward as well as upward: the cheap coarse levels
-are solved here, and each is cached separately so a level that proves too
-expensive can be abandoned without losing the ones already done.
+Each level is written to its own file and skipped if already present; a
+60x30 solve takes about an hour. The stored levels were afterwards
+re-converged to a 4 N residual by validation/femu/phaseA_csfm.py, which
+keeps the output of this script as *_400N.npz.
 
-Run:  python generate_mesh_levels.py NX NY
+Writes oracle/mesh_levels/field_<NX>x<NY>_020.npz.
+
+Run:  python oracle/generate_mesh_levels.py NX NY
 """
 from __future__ import annotations
 
@@ -21,9 +21,9 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from arclength_oracle import build_mesh                                   # noqa: E402
-from arclength_oracle_crisfield import newton_displacement_control        # noqa: E402
-from oracle_rho_sweep import deepbeam_rho, RHO_NOM                        # noqa: E402
+from arclength_oracle import build_mesh
+from arclength_oracle_crisfield import newton_displacement_control
+from oracle_rho_sweep import deepbeam_rho, RHO_NOM
 
 THETA, DELTA = 0.20, 3.5
 OUTDIR = HERE / "mesh_levels"

@@ -1,0 +1,308 @@
+{
+ "levels": [
+  {
+   "level": 0,
+   "loss": 0.0,
+   "max_abs_dlam_converged": 0.0,
+   "max_abs_dlam_all": 0.0,
+   "same_converged_flags": true,
+   "n_converged": 68,
+   "lam_peak": 1.7674499266756674,
+   "d_peak": 5.0,
+   "seconds": [
+    2780.088151693344,
+    167.08398914337158
+   ],
+   "fields": [
+    {
+     "lam": 0.6843515139155425,
+     "lam_pad": 0.6843515139155435,
+     "resid_N": 43.864152990766236,
+     "resid_rel_V": 0.0007121771016281092,
+     "tie_eps_max": 0.001083799007769542,
+     "tie_eps_cut": 0.0009347659457386078,
+     "frac_band_yielded": 0.0,
+     "name": "service re-solve",
+     "delta": 0.4944525489031987,
+     "converged": true
+    },
+    {
+     "lam": 1.3292987411051251,
+     "lam_pad": 1.329298741105126,
+     "resid_N": 36.947321987447786,
+     "resid_rel_V": 0.0003088288487501584,
+     "tie_eps_max": 0.002148635910072806,
+     "tie_eps_cut": 0.0018439669785136124,
+     "frac_band_yielded": 0.0,
+     "name": "step 1.0 mm",
+     "delta": 1.0,
+     "converged": true
+    },
+    {
+     "lam": 1.7355888991721615,
+     "lam_pad": 1.735588899172158,
+     "resid_N": 43.84420765316917,
+     "resid_rel_V": 0.0002806873580750347,
+     "tie_eps_max": 0.00905201968903617,
+     "tie_eps_cut": 0.0023878024320010197,
+     "frac_band_yielded": 0.25666666666666665,
+     "name": "step 2.0 mm",
+     "delta": 2.0,
+     "converged": true
+    },
+    {
+     "lam": 1.7674499266756674,
+     "lam_pad": 1.7674499266756685,
+     "resid_N": 44.796264182842904,
+     "resid_rel_V": 0.0002816126562829581,
+     "tie_eps_max": 0.032259469675304596,
+     "tie_eps_cut": 0.0026977118246025978,
+     "frac_band_yielded": 0.3433333333333333,
+     "name": "step 5.0 mm",
+     "delta": 5.0,
+     "converged": true
+    },
+    {
+     "lam": 0.681314848736283,
+     "lam_pad": 0.6813148487362821,
+     "resid_N": 27.2102607643402,
+     "resid_rel_V": 0.00044375406066031155,
+     "tie_eps_max": 0.0011347461498358489,
+     "tie_eps_cut": 0.0009773993312763905,
+     "frac_band_yielded": 0.0,
+     "name": "unilateral pad",
+     "delta": 0.5116326036367164,
+     "converged": true
+    }
+   ]
+  },
+  {
+   "level": 1,
+   "loss": 0.1,
+   "max_abs_dlam_converged": 0.0,
+   "max_abs_dlam_all": 0.0,
+   "same_converged_flags": true,
+   "n_converged": 72,
+   "lam_peak": 1.6401201967792214,
+   "d_peak": 6.5,
+   "seconds": [
+    2778.7285039424896,
+    170.79464316368103
+   ],
+   "fields": [
+    {
+     "lam": 0.6841690063785562,
+     "lam_pad": 0.6841690063785567,
+     "resid_N": 35.13190243074229,
+     "resid_rel_V": 0.0005705526965024567,
+     "tie_eps_max": 0.0011908702543548962,
+     "tie_eps_cut": 0.0010246417262895595,
+     "frac_band_yielded": 0.0,
+     "name": "service re-solve",
+     "delta": 0.5316975586212964,
+     "converged": true
+    },
+    {
+     "lam": 1.2469488135882258,
+     "lam_pad": 1.2469488135882252,
+     "resid_N": 9.132240572343157,
+     "resid_rel_V": 8.137410179710036e-05,
+     "tie_eps_max": 0.002199875904646518,
+     "tie_eps_cut": 0.001884989579413089,
+     "frac_band_yielded": 0.0,
+     "name": "step 1.0 mm",
+     "delta": 1.0,
+     "converged": true
+    },
+    {
+     "lam": 1.600969578213601,
+     "lam_pad": 1.6009695782136006,
+     "resid_N": 43.24580960188884,
+     "resid_rel_V": 0.0003001362437584266,
+     "tie_eps_max": 0.009459529362945017,
+     "tie_eps_cut": 0.0023855390554337803,
+     "frac_band_yielded": 0.25666666666666665,
+     "name": "step 2.0 mm",
+     "delta": 2.0,
+     "converged": true
+    },
+    {
+     "lam": 1.6358481088715089,
+     "lam_pad": 1.63584810887151,
+     "resid_N": 33.4475773498765,
+     "resid_rel_V": 0.00022718475286091005,
+     "tie_eps_max": 0.03305231447392911,
+     "tie_eps_cut": 0.0027186521051913554,
+     "frac_band_yielded": 0.3433333333333333,
+     "name": "step 5.0 mm",
+     "delta": 5.0,
+     "converged": true
+    },
+    {
+     "lam": 0.6815019727329997,
+     "lam_pad": 0.6815019727329993,
+     "resid_N": 12.265407753990372,
+     "resid_rel_V": 0.000199973461310968,
+     "tie_eps_max": 0.0012433680616194347,
+     "tie_eps_cut": 0.0010690645697789222,
+     "frac_band_yielded": 0.0,
+     "name": "unilateral pad",
+     "delta": 0.5495115131572715,
+     "converged": true
+    }
+   ]
+  },
+  {
+   "level": 2,
+   "loss": 0.2,
+   "max_abs_dlam_converged": 0.0,
+   "max_abs_dlam_all": 0.0,
+   "same_converged_flags": true,
+   "n_converged": 76,
+   "lam_peak": 1.5137276929364083,
+   "d_peak": 7.375,
+   "seconds": [
+    2776.4894556999207,
+    168.74414610862732
+   ],
+   "fields": [
+    {
+     "lam": 0.6868039515233669,
+     "lam_pad": 0.6868039515233666,
+     "resid_N": 43.161881577270954,
+     "resid_rel_V": 0.000698272718009196,
+     "tie_eps_max": 0.0013122436483858223,
+     "tie_eps_cut": 0.0011267766664788945,
+     "frac_band_yielded": 0.0,
+     "name": "service re-solve",
+     "delta": 0.5735817319621439,
+     "converged": true
+    },
+    {
+     "lam": 1.1642825957657599,
+     "lam_pad": 1.164282595765759,
+     "resid_N": 33.62259507903044,
+     "resid_rel_V": 0.00032087088746808514,
+     "tie_eps_max": 0.0022541676638979046,
+     "tie_eps_cut": 0.0019280802145636323,
+     "frac_band_yielded": 0.0,
+     "name": "step 1.0 mm",
+     "delta": 1.0,
+     "converged": true
+    },
+    {
+     "lam": 1.4669463448590752,
+     "lam_pad": 1.4669463448590765,
+     "resid_N": 43.835722453756894,
+     "resid_rel_V": 0.00033202549263402765,
+     "tie_eps_max": 0.009959776062936784,
+     "tie_eps_cut": 0.0023833508357865153,
+     "frac_band_yielded": 0.26,
+     "name": "step 2.0 mm",
+     "delta": 2.0,
+     "converged": true
+    },
+    {
+     "lam": 1.503134655868533,
+     "lam_pad": 1.5031346558685315,
+     "resid_N": 41.935514326953715,
+     "resid_rel_V": 0.0003099856405872981,
+     "tie_eps_max": 0.033874749968594124,
+     "tie_eps_cut": 0.0027332352450626252,
+     "frac_band_yielded": 0.3433333333333333,
+     "name": "step 5.0 mm",
+     "delta": 5.0,
+     "converged": true
+    },
+    {
+     "lam": 0.6881171126662636,
+     "lam_pad": 0.6881171126662659,
+     "resid_N": 41.58367781228399,
+     "resid_rel_V": 0.0006714567274611891,
+     "tie_eps_max": 0.0013775448659455083,
+     "tie_eps_cut": 0.001182665489480396,
+     "frac_band_yielded": 0.0,
+     "name": "unilateral pad",
+     "delta": 0.5967159620662723,
+     "converged": true
+    }
+   ]
+  },
+  {
+   "level": 3,
+   "loss": 0.3,
+   "max_abs_dlam_converged": 0.0,
+   "max_abs_dlam_all": 0.0,
+   "same_converged_flags": true,
+   "n_converged": 79,
+   "lam_peak": 1.381523687717765,
+   "d_peak": 7.75,
+   "seconds": [
+    2638.1612751483917,
+    182.1051127910614
+   ],
+   "fields": [
+    {
+     "lam": 0.6844109734688562,
+     "lam_pad": 0.6844109734688597,
+     "resid_N": 41.573357971280785,
+     "resid_rel_V": 0.0006749251803191829,
+     "tie_eps_max": 0.0014611852027329685,
+     "tie_eps_cut": 0.0012504668305657492,
+     "frac_band_yielded": 0.0,
+     "name": "service re-solve",
+     "delta": 0.6233765751899449,
+     "converged": true
+    },
+    {
+     "lam": 1.0754691612033034,
+     "lam_pad": 1.0754691612033043,
+     "resid_N": 42.6016211834385,
+     "resid_rel_V": 0.0004401347463585418,
+     "tie_eps_max": 0.0023146029960440717,
+     "tie_eps_cut": 0.0019748526945107493,
+     "frac_band_yielded": 0.0,
+     "name": "step 1.0 mm",
+     "delta": 1.0,
+     "converged": true
+    },
+    {
+     "lam": 1.3285156415088826,
+     "lam_pad": 1.3285156415088824,
+     "resid_N": 44.546576522236876,
+     "resid_rel_V": 0.0003725676581391445,
+     "tie_eps_max": 0.01055378773699366,
+     "tie_eps_cut": 0.002381526704563297,
+     "frac_band_yielded": 0.26,
+     "name": "step 2.0 mm",
+     "delta": 2.0,
+     "converged": true
+    },
+    {
+     "lam": 1.3663551179351288,
+     "lam_pad": 1.3663551179351288,
+     "resid_N": 36.23191906104843,
+     "resid_rel_V": 0.0002946356135178666,
+     "tie_eps_max": 0.03488961222259808,
+     "tie_eps_cut": 0.002726643165241514,
+     "frac_band_yielded": 0.33666666666666667,
+     "name": "step 5.0 mm",
+     "delta": 5.0,
+     "converged": true
+    },
+    {
+     "lam": 0.6830172030681319,
+     "lam_pad": 0.6830172030681316,
+     "resid_N": 27.440346014730164,
+     "resid_rel_V": 0.00044639100176015406,
+     "tie_eps_max": 0.001545709396961342,
+     "tie_eps_cut": 0.001321902367995218,
+     "frac_band_yielded": 0.0,
+     "name": "unilateral pad",
+     "delta": 0.6532387799869517,
+     "converged": true
+    }
+   ]
+  }
+ ]
+}

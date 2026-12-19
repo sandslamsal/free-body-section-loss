@@ -1,55 +1,15 @@
-"""A forward model built to disagree with the identification, on purpose.
+"""Fixed smeared-crack model of the deep beam, for cross-model fields.
 
-WHY this file exists. Every accuracy number in this study is obtained by
-identifying fields that the study's own reference solver produced, with the
-same constitutive map, the same element and the same equilibrium path used
-on the other side of the identification. That is an inverse crime, and
-perturbing a material constant inside the shared solver does not undo it:
-the element, the cracking formulation and the path are still common to
-generator and identifier, so a material perturbation prices only the part
-of the error that the constitutive constants carry.
+Smeared fixed-crack concrete on four-node quadrilaterals (2 by 2 Gauss),
+differing from the identifying model in form: the crack normal freezes at
+first cracking, concrete carries tension with exponential softening,
+compression follows a Hognestad parabola with a crack-band regularized
+descent and Vecchio and Collins (1993) Model B softening, and cracks keep a
+reduced shear modulus. Material constants and the steel law are those of the
+reference solver; the tangent is formed by finite differences. As a script
+it runs a patch test, one load-deflection curve and a section check.
 
-This module is the other half of the test. It is a smeared FIXED-crack
-concrete model on four-node quadrilaterals, and it disagrees with the
-Compatible Stress Field Method in the places that matter most:
-
-  crack orientation   the crack normal is frozen at the principal direction
-                      holding when the Rankine criterion is first met, and
-                      never rotates again. The CSFM rotates its principal
-                      frame with the current strain at every point and every
-                      load level, so past first cracking the two models put
-                      their stress on different axes.
-  concrete tension    a real tensile strength f_ct with exponential
-                      softening, regularised on the fracture energy over a
-                      crack band, against the CSFM's outright neglect of
-                      concrete tension.
-  compression         Hognestad parabola with a genuine descending branch
-                      and a residual plateau, against the CSFM's
-                      parabola-rectangle that never unloads.
-  compression softening
-                      Vecchio and Collins 1993 Model B, a function of the
-                      RATIO of the two principal strains, against the CSFM's
-                      k_c2 = 1 / (0.8 + 140 eps_1), a function of the
-                      tensile strain alone.
-  shear on the crack  an explicit retention factor multiplying the elastic
-                      shear modulus, a quantity the rotating formulation
-                      does not possess because its principal frame carries
-                      no shear by construction.
-  element             four-node quadrilateral at 2 by 2 Gauss on an 80 by 40
-                      grid, against constant-strain triangles on 40 by 20.
-
-What is deliberately NOT changed: the material constants. f_c, E_c,
-eps_c2, f_y, f_t, E_s and eps_u are the reference values, and the steel is
-the same bilinear bare-bar law, because the cost of moving those constants
-is already priced separately and mixing the two would make neither
-readable. What this model prices is the form of the model, not its
-numbers.
-
-The tangent is formed by finite differences on the three-component
-constitutive response, so no analytic linearisation is shared with the
-reference either.
-
-Run:  python fixed_crack_oracle.py     (verification, then one curve)
+Run:  python oracle/fixed_crack_oracle.py
 """
 from __future__ import annotations
 
@@ -59,49 +19,28 @@ import numpy as np
 from scipy.sparse import coo_matrix, diags
 from scipy.sparse.linalg import spsolve
 
-# --------------------------------------------------------------------------- #
-# Material constants
-# --------------------------------------------------------------------------- #
-# Shared verbatim with the reference solver, so that the comparison isolates
-# the form of the model rather than the values in it.
-FC = 30.0                      # cylinder strength (MPa)
-EC = 4700.0 * FC ** 0.5        # 4700 lam sqrt(fc), as arclength_oracle.Material
-EPS_C0 = 0.0020                # strain at peak compression
-FY, FTS, ES, EPS_US = 500.0, 550.0, 200_000.0, 0.05      # steel, bilinear
+FC = 30.0
+EC = 4700.0 * FC ** 0.5
+EPS_C0 = 0.0020
+FY, FTS, ES, EPS_US = 500.0, 550.0, 200_000.0, 0.05
 
-# Required by the alternative form and having no counterpart in the CSFM.
-FCT = 0.33 * FC ** 0.5         # tensile strength (MPa), ~1.81 at fc = 30
-GF = 0.13                      # fracture energy (N/mm), fib MC2010 order
-GC = 250.0 * GF                # compressive fracture energy (N/mm). The value
-                               # is the Gc = 250 Gf of the Dutch RTD 1016
-                               # guidelines for nonlinear FE analysis of
-                               # concrete structures (Hendriks, de Boer,
-                               # Belletti), i.e. 32.5 N/mm at Gf = 0.13; the
-                               # alternative estimate of Nakamura and Higai
-                               # (2001), Gc = 8.8 sqrt(fc) = 48 N/mm at
-                               # fc = 30, is the same order. Not tuned.
-RESID_C = 0.20                 # residual compressive plateau, fraction of fcp
-NU = 0.2                       # Poisson ratio, used only for the shear modulus
+FCT = 0.33 * FC ** 0.5
+GF = 0.13
+GC = 250.0 * GF
+RESID_C = 0.20
+NU = 0.2
 G0 = EC / (2.0 * (1.0 + NU))
-EPS_BETA = 4.0e-4              # crack strain at which shear retention halves
-BETA_MIN = 0.01                # floor on the retention factor
-EPS_CR = FCT / EC              # cracking strain
-EPS_RAMP = 5.0 * EPS_CR        # crack strain at which compression softening is full
-BETA_C_MIN = 0.15              # floor on the compression-softening factor
+EPS_BETA = 4.0e-4
+BETA_MIN = 0.01
+EPS_CR = FCT / EC
+EPS_RAMP = 5.0 * EPS_CR
+BETA_C_MIN = 0.15
 
 _TINY = 1e-12
 
 
-# --------------------------------------------------------------------------- #
-# Uniaxial laws
-# --------------------------------------------------------------------------- #
 def steel_stress(eps: np.ndarray) -> np.ndarray:
-    """Bilinear bare-bar steel, identical to the reference law.
-
-    Kept identical on purpose: the parameter being identified is read
-    through this law, so changing it would price steel-model error rather
-    than concrete-model error.
-    """
+    """Bilinear bare-bar steel stress (MPa), the reference solver law."""
     s = np.abs(eps)
     ey = FY / ES
     esh = (FTS - FY) / (EPS_US - ey)
@@ -111,28 +50,10 @@ def steel_stress(eps: np.ndarray) -> np.ndarray:
 
 def comp_hognestad(e_mag: np.ndarray, fcp: np.ndarray,
                    gc_h: float) -> np.ndarray:
-    """Compressive magnitude (MPa) on the Hognestad parabola plus descent.
+    """Compressive stress magnitude (MPa) at strain magnitude e_mag.
 
-    The descending branch is the point of the choice: the CSFM's
-    parabola-rectangle holds its peak for ever, so the two laws separate
-    exactly where a deep-beam strut lives, above eps_c2.
-
-    The descent is crack-band regularised, exactly as the tensile branch
-    already is. The first version was not: it ran from the peak at eps_c0
-    to a fixed ultimate strain of 0.0035, so the energy dissipated by a
-    softening band scaled with the element size and the model's capacity
-    moved 25 per cent between a 40x20 and an 80x40 grid. Here the linear
-    descent from fcp to the residual plateau spans a strain
-
-        de = 2 Gc / (h fcp (1 - RESID_C)),
-
-    which makes the triangle between the descending line and the residual,
-    0.5 (1 - RESID_C) fcp de, dissipate Gc / h per unit volume, i.e. Gc per
-    unit area of a band one element wide, independent of h. Gc is the
-    compressive fracture energy declared with the material constants; the
-    residual plateau itself is not regularisable and is left alone. fcp is
-    the current softened peak, so the band's energy follows the softened
-    strength, which is the standard crack-band treatment.
+    Hognestad parabola to fcp at EPS_C0, then a linear descent over
+    de = 2 Gc / (h fcp (1 - RESID_C)) to RESID_C fcp; gc_h is Gc / h.
     """
     e = np.maximum(e_mag, 0.0)
     r = e / EPS_C0
@@ -143,23 +64,10 @@ def comp_hognestad(e_mag: np.ndarray, fcp: np.ndarray,
 
 
 def beta_vc93b(e_ten: np.ndarray, e_comp: np.ndarray) -> np.ndarray:
-    """Compression softening, Vecchio and Collins 1993 Model B.
+    """Compression softening factor, Vecchio and Collins (1993) Model B.
 
-    beta = 1 / (1 + K_c) with K_c = 0.35 (-eps_1/eps_2 - 0.28)^0.8. The
-    argument is the RATIO of the principal strains, where the CSFM's k_c2
-    depends on the tensile strain alone, so the two disagree in what drives
-    the strut down as well as by how much.
-
-    Two guards, both discovered by measuring rather than by anticipating.
-    The published form is stated for CRACKED concrete, and a function of a
-    ratio does not know how large the strains are: applied literally it cuts
-    the strength by a fifth at a transverse strain of 1e-6, and the
-    displacement-controlled Newton then failed to converge on a problem in
-    which not one point had cracked. The factor is therefore ramped in over
-    the crack strain, which is what the published derivation intends. The
-    floor keeps the strut from vanishing where a heavily cracked point is
-    only lightly compressed, a state in which the ratio runs away and the
-    stress and the stiffness both go to zero.
+    beta = 1 / (1 + 0.35 (-eps_1/eps_2 - 0.28)^0.8), floored at BETA_C_MIN
+    and ramped in between tensile strains EPS_CR and EPS_RAMP.
     """
     ratio = np.maximum(e_ten, 0.0) / np.maximum(-e_comp, _TINY)
     kc = 0.35 * np.maximum(ratio - 0.28, 0.0) ** 0.8
@@ -169,38 +77,28 @@ def beta_vc93b(e_ten: np.ndarray, e_comp: np.ndarray) -> np.ndarray:
 
 
 def tension_soft(e: np.ndarray, eps_soft: float) -> np.ndarray:
-    """Exponential tension softening, crack-band regularised.
+    """Concrete tensile stress (MPa).
 
-    Linear to f_ct at the cracking strain, then f_ct exp(-(e - e_cr)/eps_soft)
-    with eps_soft = G_f / (h f_ct), so the dissipated energy per unit crack
-    area is h-independent. The CSFM carries no concrete tension at all.
+    Linear to f_ct at EPS_CR, then f_ct exp(-(e - EPS_CR) / eps_soft) with
+    eps_soft = G_f / (h f_ct).
     """
-    # the exponent is clamped because both branches are evaluated before the
-    # selection, and a compressive strain would otherwise overflow it
     return np.where(e <= EPS_CR, EC * e,
                     FCT * np.exp(-np.maximum(e - EPS_CR, 0.0) / eps_soft))
 
 
 def uniaxial(e: np.ndarray, e_lat: np.ndarray, eps_soft: float,
              gc_h: float) -> np.ndarray:
-    """Concrete stress along one axis of the crack frame."""
+    """Concrete stress along one crack-frame axis; e < 0 is compression."""
     fcp = FC * beta_vc93b(e_lat, e)
     return np.where(e < 0.0, -comp_hognestad(-e, fcp, gc_h),
                     tension_soft(e, eps_soft))
 
 
-# --------------------------------------------------------------------------- #
-# Two-dimensional constitutive with a frozen crack frame
-# --------------------------------------------------------------------------- #
 def crack_frame(ex, ey, gxy, cracked, th_cr):
-    """The axes the stress is evaluated on, and which points have cracked.
+    """Evaluation angle (rad) and cracked flag at each point.
 
-    A point that has already cracked keeps the angle stored for it. A point
-    that has not uses the current principal direction, and is flagged as
-    newly cracked when the major principal strain passes the cracking
-    strain, which for this tension law is the Rankine criterion written in
-    strain. Freezing happens when the caller commits a converged step, so
-    the direction a new crack takes is the one holding at equilibrium.
+    Cracked points keep th_cr; others use the current principal direction and
+    are flagged cracked when e1 >= EPS_CR.
     """
     eav = 0.5 * (ex + ey)
     rad = np.hypot(0.5 * (ex - ey), 0.5 * gxy)
@@ -211,7 +109,7 @@ def crack_frame(ex, ey, gxy, cracked, th_cr):
 
 
 def concrete_stress(ex, ey, gxy, th, is_cracked, eps_soft, gc_h):
-    """Plane-stress concrete response on the given (fixed) axes."""
+    """Concrete sx, sy, txy (MPa) from strains resolved on axes at angle th."""
     c, s = np.cos(th), np.sin(th)
     c2, s2, cs = c * c, s * s, c * s
     e_n = ex * c2 + ey * s2 + gxy * cs
@@ -231,16 +129,13 @@ def concrete_stress(ex, ey, gxy, th, is_cracked, eps_soft, gc_h):
 
 
 def total_stress(eps, th, is_cracked, rho_x, rho_y, eps_soft, gc_h):
-    """Concrete plus smeared reinforcement, as an (n, 3) stress array."""
+    """Concrete plus smeared reinforcement, (n, 3) array [sx, sy, txy]."""
     ex, ey, gxy = eps[:, 0], eps[:, 1], eps[:, 2]
     sx, sy, txy = concrete_stress(ex, ey, gxy, th, is_cracked, eps_soft, gc_h)
     return np.stack([sx + rho_x * steel_stress(ex),
                      sy + rho_y * steel_stress(ey), txy], axis=1)
 
 
-# --------------------------------------------------------------------------- #
-# Q4 mesh on a uniform rectangle
-# --------------------------------------------------------------------------- #
 GP = 1.0 / np.sqrt(3.0)
 GAUSS = [(-GP, -GP), (GP, -GP), (GP, GP), (-GP, GP)]
 
@@ -252,11 +147,11 @@ class Q4Grid:
     dx: float
     dy: float
     xy: np.ndarray
-    dofs: np.ndarray            # (ne, 8)
-    Be: np.ndarray              # (4, 3, 8), one per Gauss point, all elements
+    dofs: np.ndarray
+    Be: np.ndarray
     wgt: float
-    rho_x: np.ndarray           # (ne,)
-    rho_y: np.ndarray           # (ne,)
+    rho_x: np.ndarray
+    rho_y: np.ndarray
     fixed: np.ndarray
     load_nodes: np.ndarray
     supp_left: np.ndarray
@@ -287,13 +182,13 @@ def _b_matrices(dx: float, dy: float) -> tuple[np.ndarray, float]:
 def build_grid(rho_tie: float, L=2000.0, H=1000.0, nx=80, ny=40,
                a=250.0, bearing=200.0, band=150.0,
                rho_min=0.0010, rho_stirrup=0.0015) -> Q4Grid:
-    """Uniform Q4 grid with the reference geometry and reinforcement layout."""
+    """Uniform Q4 grid with the reference geometry and reinforcement."""
     dx, dy = L / nx, H / ny
     nnx = nx + 1
     xs = np.linspace(0.0, L, nnx)
     ys = np.linspace(0.0, H, ny + 1)
     xy = np.array([[x, y] for y in ys for x in xs])
-    nid = lambda i, j: j * nnx + i                                   # noqa: E731
+    nid = lambda i, j: j * nnx + i
 
     quads, rx, ry = [], [], []
     for j in range(ny):
@@ -331,33 +226,21 @@ def build_grid(rho_tie: float, L=2000.0, H=1000.0, nx=80, ny=40,
                   ndof=ndof, h_band=float(np.sqrt(dx * dy)))
 
 
-# --------------------------------------------------------------------------- #
-# Assembly
-# --------------------------------------------------------------------------- #
 def _response(eps, cracked, th_cr, rho_x, rho_y, eps_soft, gc_h):
-    """Stress at a strain, with the crack frame resolved from the committed
-    state. Points that have already cracked keep their frozen normal; points
-    that have not are evaluated on the principal axes of the strain handed
-    in."""
+    """Stress (n, 3), crack angle and cracked flag at strain eps.
+
+    The crack frame comes from the committed crack state.
+    """
     th, is_cr = crack_frame(eps[:, 0], eps[:, 1], eps[:, 2], cracked, th_cr)
     return (total_stress(eps, th, is_cr, rho_x, rho_y, eps_soft, gc_h),
             th, is_cr)
 
 
 def assemble(u, g: Q4Grid, state, thickness=300.0, tangent=True, fd=1e-8):
-    """Internal force, and optionally a finite-difference consistent tangent.
+    """Internal force and, if tangent, a finite-difference tangent stiffness.
 
-    The tangent is differenced rather than derived so that no analytic
-    linearisation is inherited from the reference implementation.
-
-    The perturbation resolves the crack frame afresh instead of holding the
-    base-point frame fixed. Holding it fixed was the first version and it is
-    wrong: for a point that has not yet cracked the frame IS the principal
-    direction of the strain, so it turns when the strain is perturbed, and a
-    frozen-frame difference misses that rotation entirely. Measured against
-    a difference of the assembled residual the frozen version was 38 per
-    cent out, which was enough that the damped Newton rejected almost every
-    step and stalled on a problem in which nothing had cracked.
+    Perturbed strains re-resolve the frame of uncracked points. Returns
+    (F, K, (cracked, theta)); the caller commits the crack state.
     """
     ne = g.dofs.shape[0]
     U = u[g.dofs]
@@ -398,26 +281,14 @@ def assemble(u, g: Q4Grid, state, thickness=300.0, tangent=True, fd=1e-8):
     return F, K, (new_cr, new_th)
 
 
-# --------------------------------------------------------------------------- #
-# Displacement-controlled Newton
-# --------------------------------------------------------------------------- #
-STEP = 0.00625                 # deflection increment (mm), set by the study below
+STEP = 0.00625
 
 
 def schedule(delta: float, step: float = STEP) -> np.ndarray:
-    """Deflection stations. Uniform, and much finer than looks necessary.
+    """Uniform deflection stations (mm) up to delta.
 
-    This model commits history: a crack direction freezes at the state
-    holding when the point cracks, so the answer depends on the path until
-    the increment is small enough that the path is resolved. The size was
-    fixed by measurement rather than by taste. At 0.1 mm the load factor
-    jumped between branches and the curve was an artefact; at 0.0125 mm the
-    curve looked smooth but the tie force at the identification cut was
-    still 33 per cent away from its converged value, which is a reminder
-    that a smooth curve is not evidence of a converged field. At 0.00625,
-    0.003125 and 0.0015625 mm the load factor agrees to 1 per cent, the tie
-    force at the cut to a few per cent, and the crack pattern is the same,
-    so 0.00625 mm is used.
+    The response is path dependent; at STEP = 0.00625 mm the load factor agrees
+    with half and quarter steps to 1 per cent.
     """
     return np.arange(step, delta + 1e-9, step)
 
@@ -425,12 +296,10 @@ def schedule(delta: float, step: float = STEP) -> np.ndarray:
 def solve(rho_tie: float, delta: float, nx=80, ny=40,
           thickness=300.0, P_ref=800.0e3, tol_rel=5e-4, max_it=60,
           lm_tries=20, verbose=False, steps=None):
-    """Trace to a prescribed load-patch deflection and return the state there.
+    """Damped Newton trace under load-patch deflection control to delta (mm).
 
-    Displacement control and Levenberg-Marquardt damping are the same
-    strategy the reference driver uses. That is a shared solution algorithm,
-    not a shared model: it converges each solver onto the equilibrium of its
-    own constitutive.
+    Returns (u, grid, crack state, history); history rows are (delta, lam,
+    residual in N, iterations, converged, cracked fraction).
     """
     g = build_grid(rho_tie, nx=nx, ny=ny)
     patch = 2 * g.load_nodes + 1
@@ -488,16 +357,8 @@ def solve(rho_tie: float, delta: float, nx=80, ny=40,
     return u, g, state, hist
 
 
-# --------------------------------------------------------------------------- #
-# Verification
-# --------------------------------------------------------------------------- #
 def patch_test(nx=6, ny=4) -> float:
-    """Uniform strain must produce zero residual at every interior node.
-
-    The check exercises the element, the assembly and the constitutive
-    together: any error in the B matrices or in the Gauss weights breaks it,
-    and it is independent of anything the reference solver does.
-    """
+    """Largest interior nodal residual (N) under a uniform strain field."""
     g = build_grid(0.012, nx=nx, ny=ny)
     a, b, c = 3.0e-4, -1.0e-4, 2.0e-4
     x, y = g.xy[:, 0], g.xy[:, 1]
@@ -516,11 +377,9 @@ def patch_test(nx=6, ny=4) -> float:
 
 
 def gauss_state(u, g: Q4Grid, state, thickness=300.0):
-    """Gauss-point coordinates and stresses of the converged field.
+    """Gauss-point x, y, sx, sy, txy of a converged field.
 
-    Written from this model's own constitutive, not the CSFM's, so the
-    section check below is a statement about this solver rather than a
-    comparison of two constitutives.
+    Also returns the Gauss weight times thickness.
     """
     U = u[g.dofs]
     eps_soft = GF / (g.h_band * FCT)
@@ -546,29 +405,16 @@ def gauss_state(u, g: Q4Grid, state, thickness=300.0):
 
 def section_check(u, g: Q4Grid, state, x_cut=700.0, H=1000.0,
                   thickness=300.0) -> dict:
-    """Do the recovered stresses balance statics across a vertical cut?
+    """Stress resultants at the vertical cut x_cut compared with statics.
 
-    The identification is a moment reconciliation on a free body, so the
-    only property of a generated field it actually needs is that the field
-    equilibrates. This checks exactly that, and it checks it on the
-    alternative model's own stresses, independently of anything the
-    reference solver or the identification computes. The reaction arm is
-    taken from where the bearing reaction really acts rather than from the
-    nominal support centre, because on this problem the two differ by more
-    than a hundred millimetres.
+    The moment arm is taken from the computed left-reaction centroid. Values in
+    kN and kNm.
     """
     xg, yg, sx, sy, txy, w = gauss_state(u, g, state, thickness)
     sel = np.abs(xg - x_cut) < g.dx / 2.0
     dA = w / g.dx
     n_cut = float((sx[sel] * dA).sum())
     v_cut = float((txy[sel] * dA).sum())
-    # Moment equilibrium of the free body to the left of the cut about the
-    # mid-height of the cut gives M_int = -integral of sigma_x (y - y0) dA:
-    # the first moment of the normal stress is the negative of the moment the
-    # cut transmits, because the traction acts on a face whose outward normal
-    # is +x. Reporting the raw first moment instead was the first version and
-    # it made the closure come out at -115 per cent, which reads as a broken
-    # field and is only a convention.
     m_cut = -float((sx[sel] * (yg[sel] - H / 2.0) * dA).sum())
 
     F, _, _ = assemble(u, g, state, thickness, tangent=False)

@@ -1,0 +1,94 @@
+{
+ "grid_loose": {
+  "n_paths": 191,
+  "n_steps": 10696,
+  "resid_percentiles_N": [
+   388.7660632791286,
+   398.67132440418476,
+   622.6814743536011
+  ],
+  "resid_max_N": 106892.05904436002,
+  "paths_above_2000N": [
+   [
+    -0.68,
+    6.875,
+    106892.05904436002
+   ],
+   [
+    -0.66,
+    6.75,
+    102952.38097421637
+   ],
+   [
+    -0.46,
+    4.625,
+    10155.64454522219
+   ],
+   [
+    -0.44,
+    4.75,
+    9216.023152292864
+   ],
+   [
+    -0.42,
+    4.875,
+    12430.162971217878
+   ],
+   [
+    -0.4,
+    5.0,
+    11507.580619316726
+   ]
+  ],
+  "wall_per_path_s_mean": 98.82560714626811,
+  "wall_per_path_s_range": [
+   67.17717003822327,
+   147.129380941391
+  ],
+  "cpu_total_h": 5.2432474902603365,
+  "newton_iters_per_step_mean": 55.41660433807031,
+  "unconverged_steps": 252
+ },
+ "grid_tight": {
+  "n_paths": 81,
+  "n_steps": 4536,
+  "resid_percentiles_N": [
+   3.791434865760668,
+   118.65218271439346,
+   362.8250197218655
+  ],
+  "resid_max_N": 1052.4106989106665,
+  "paths_above_2000N": [],
+  "wall_per_path_s_mean": 110.67438846752967,
+  "wall_per_path_s_range": [
+   88.2139401435852,
+   141.1021990776062
+  ],
+  "cpu_total_h": 2.4901737405194178,
+  "newton_iters_per_step_mean": 93.92460317460318,
+  "unconverged_steps": 1732
+ },
+ "estimate_single_process": {
+  "path_oracle_min": 19.27283476314832,
+  "path_vectorized_s": 38.96621913922254,
+  "grid_oracle_cpu_h": 61.3518573293555,
+  "grid_vectorized_cpu_h": 2.0673744043309736
+ },
+ "diag01_cost": {
+  "tangent_oracle_s": 0.30066800117492676,
+  "tangent_fast_s": 0.004443478584289551,
+  "internal_oracle_s": 0.043853044509887695,
+  "internal_fast_s": 0.00023040771484375,
+  "step_oracle_s": 33.163389921188354,
+  "step_oracle_iters": 89,
+  "step_fast_s": 1.1175072193145752,
+  "step_fast_iters": 89,
+  "step_lam_oracle": 0.1119215492366274,
+  "step_lam_fast": 0.11192154923661321
+ },
+ "oracle_path_3p5mm_s": {
+  "0.00_oracle": 1845.7775490283966,
+  "0.40_oracle": 1764.3078961372375
+ },
+ "free_body_s": 0.01741166114807129
+}

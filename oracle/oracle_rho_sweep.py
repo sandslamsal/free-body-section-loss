@@ -1,14 +1,12 @@
-"""Tie-reinforcement sweep of the displacement-controlled CSFM oracle for
-the deep beam: equilibrium paths at a family of soffit-tie ratios rho_tie,
-representing 0-40% corrosion section loss of the main tension tie.
+"""Load-deflection curves of the deep beam over a sweep of tie section loss.
 
-Uses the SAME solver, mesh (40x20 CST) and stepping (delta_max = 20 mm in
-80 steps) as run_deepbeam.py, whose nominal-rho curve is the manuscript's
-displacement-controlled reference (peak lambda = 2.29). These curves are
-the validation references for the parametric (x, y, s, theta) arc-length
-PINN with theta = rho_tie.
+Traces the displacement-controlled reference solver (40x20 triangles, delta
+to 20 mm in 80 steps) at tie ratio rho_tie = 0.012 (1 - loss) for losses
+from 0 to 0.70 and records the peak load factor of each curve.
 
-Output: deepbeam_oracle_rhosweep.json (curve + peak + wall time per rho).
+Writes oracle/deepbeam_oracle_rhosweep.json.
+
+Run:  python oracle/oracle_rho_sweep.py
 """
 from __future__ import annotations
 
@@ -20,12 +18,9 @@ import numpy as np
 
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from arclength_oracle import Material, Problem, build_mesh, trace_curve  # noqa: E402
+from arclength_oracle import Material, Problem, build_mesh, trace_curve
 
 RHO_NOM = 0.012
-# 0-70 % section loss + two held-out levels (5, 25 %); the range
-# deliberately crosses the strut/tie balance point so the capacity
-# surface shows both the strut-governed plateau and the tie-governed decline
 LOSS_TRAIN = [0.0, 0.10, 0.20, 0.30, 0.40, 0.50, 0.60, 0.70]
 LOSS_HELD = [0.05, 0.25]
 NX, NY = 40, 20
@@ -34,7 +29,8 @@ DELTA_MAX, N_STEPS = 20.0, 80
 
 def deepbeam_rho(rho_tie: float, P_ref: float = 800.0e3,
                  nx: int = NX, ny: int = NY) -> Problem:
-    """oracle/deepbeam.py::deepbeam with rho_tie injectable."""
+    """Deep beam 2000 x 1000 x 300 mm under a midspan patch load, tie ratio
+    rho_tie in the bottom 150 mm band; P_ref in N."""
     L, H, t = 2000.0, 1000.0, 300.0
     a = 250.0
     bearing = 200.0

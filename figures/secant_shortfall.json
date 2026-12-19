@@ -1,0 +1,31 @@
+{
+ "what": "the sectional shortfall and the equilibrium residual of the secant fixed point, against the Newton field",
+ "fields": "fields_theta.npz",
+ "theta": 0.2,
+ "delta_mm": 3.5,
+ "arm": "own reaction centroid",
+ "n_steps": 28,
+ "rows": {
+  "newton_stored": {
+   "lam": 1.17796041931839,
+   "arm_mm": 372.85285087515274,
+   "M_int_kNm": 152.66275463166463,
+   "M_req_kNm": 154.14655718476837,
+   "shortfall_pct": -0.9625920813302222,
+   "resid_N": 3.629625416730951,
+   "resid_pct_of_applied_load": 0.00038515995075105985,
+   "seconds": null
+  },
+  "secant": {
+   "lam": 1.4684787357990658,
+   "arm_mm": 361.62525939607,
+   "M_int_kNm": 206.7123223481515,
+   "M_req_kNm": 198.75844452335838,
+   "shortfall_pct": 4.001781078468026,
+   "resid_N": 49447.533390517245,
+   "resid_pct_of_applied_load": 4.209078090906999,
+   "seconds": 485.77874875068665,
+   "converged_by_its_own_test": true
+  }
+ }
+}

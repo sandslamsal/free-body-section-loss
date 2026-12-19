@@ -1,25 +1,7 @@
-"""Q4 reference solver, following the element choice the CSFM prescribes.
+"""Displacement-controlled CSFM reference solver on four-node quadrilaterals.
 
-The existing reference uses constant-strain triangles. Section 3.6.5 of
-Kaufmann et al. (2020) states that the CSFM models concrete with
-quadrilateral shell elements (CQUAD4) carrying four integration points
-"placed approximately at its quarter points", and diagnostics on the
-triangular reference showed exactly the deficiency that choice avoids: the
-moment of the recovered stresses over a section came out 25 to 37 per cent
-short of the applied moment, while the axial and shear resultants closed.
-A constant-strain element is exact for uniform strain and cannot represent
-the linear through-depth gradient that carries bending, so every
-identification routed through a sectional stress integral inherited that
-error.
-
-This module provides the same displacement-controlled problem on four-node
-quadrilaterals with 2x2 Gauss integration, which matches the book's element
-and quadrature. The constitutive, materials, reinforcement ratios, supports
-and loading are unchanged, so the only difference from the existing
-reference is the element.
-
-Verification first: the sectional moment of the recovered stresses is
-compared against statics before the fields are used for anything.
+Same deep-beam problem, materials and membrane law as arclength_oracle.py,
+on Q4 elements with 2x2 Gauss integration.
 """
 from __future__ import annotations
 
@@ -30,7 +12,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from arclength_oracle import Material, membrane                            # noqa: E402
+from arclength_oracle import membrane
 
 GP = 1.0 / np.sqrt(3.0)
 GAUSS = [(-GP, -GP), (GP, -GP), (GP, GP), (-GP, GP)]
@@ -41,7 +23,7 @@ class Q4Mesh:
     nx: int
     ny: int
     xy: np.ndarray
-    quads: np.ndarray          # (ne, 4) node indices, counter-clockwise
+    quads: np.ndarray
     ndof: int
     fixed: np.ndarray
     F_ref: np.ndarray
@@ -53,7 +35,7 @@ def build_q4(L, H, nx, ny, a, bearing, P_ref):
     xs = np.linspace(0, L, nnx)
     ys = np.linspace(0, H, nny)
     xy = np.array([[x, y] for y in ys for x in xs])
-    nid = lambda i, j: j * nnx + i                                   # noqa: E731
+    nid = lambda i, j: j * nnx + i
     quads = np.array([[nid(i, j), nid(i + 1, j), nid(i + 1, j + 1), nid(i, j + 1)]
                       for j in range(ny) for i in range(nx)])
     ndof = 2 * len(xy)
@@ -62,9 +44,9 @@ def build_q4(L, H, nx, ny, a, bearing, P_ref):
     for n in range(len(xy)):
         x, y = xy[n]
         if y < 1e-9 and abs(x - a) <= half + 1e-9:
-            fixed[2 * n] = fixed[2 * n + 1] = True          # pin
+            fixed[2 * n] = fixed[2 * n + 1] = True
         if y < 1e-9 and abs(x - (L - a)) <= half + 1e-9:
-            fixed[2 * n + 1] = True                          # roller
+            fixed[2 * n + 1] = True
     load_nodes = [n for n in range(len(xy))
                   if abs(xy[n, 1] - H) < 1e-9
                   and abs(xy[n, 0] - L / 2) <= half + 1e-9]
@@ -75,7 +57,7 @@ def build_q4(L, H, nx, ny, a, bearing, P_ref):
 
 
 def shape_derivs(xe, xi, eta):
-    """dN/dx, dN/dy and the Jacobian determinant at one Gauss point."""
+    """dN/dx, dN/dy (2x4) and the Jacobian determinant at one Gauss point."""
     dN = 0.25 * np.array([[-(1 - eta), (1 - eta), (1 + eta), -(1 + eta)],
                           [-(1 - xi), -(1 + xi), (1 + xi), (1 - xi)]])
     J = dN @ xe
@@ -93,7 +75,7 @@ def b_matrix(dNxy):
 
 
 def element_state(u_e, xe, rho_x, rho_y, mat, t):
-    """Internal force and tangent of one Q4, summed over its Gauss points."""
+    """Internal force (8,) and tangent (8, 8) of one Q4 element."""
     fe = np.zeros(8)
     ke = np.zeros((8, 8))
     for xi, eta in GAUSS:
@@ -109,7 +91,8 @@ def element_state(u_e, xe, rho_x, rho_y, mat, t):
 
 def assemble(u, mesh, prob_rho, mat, t, band=150.0, rho_min=0.0010,
              rho_y=0.0025):
-    """Global internal force and tangent."""
+    """Global internal force and tangent; tie ratio prob_rho below y = band,
+    rho_min above."""
     F = np.zeros(mesh.ndof)
     K = np.zeros((mesh.ndof, mesh.ndof))
     for q in mesh.quads:
@@ -126,8 +109,9 @@ def assemble(u, mesh, prob_rho, mat, t, band=150.0, rho_min=0.0010,
 
 def solve_dc(mesh, rho_tie, mat, t, P_ref, delta, n_steps=20,
              tol=1e-3, max_it=60, verbose=False):
-    """Displacement control: prescribe the load-patch deflection, read the
-    load factor from the patch reaction, exactly as the CST reference does."""
+    """Damped Newton under displacement control to patch deflection delta.
+
+    Returns u and a list of (delta, load factor, residual) per step."""
     u = np.zeros(mesh.ndof)
     pres = np.array([2 * n + 1 for n in mesh.load_nodes])
     free = ~mesh.fixed.copy()

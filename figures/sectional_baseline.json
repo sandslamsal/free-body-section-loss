@@ -1,0 +1,89 @@
+{
+ "what": "the 0.85 d sectional idealization with the reaction at the plate center, against the free-body form on the same band strain",
+ "fields": "fields_theta.npz",
+ "delta_mm": 3.5,
+ "d_eff_mm": 925.0,
+ "z_sectional_mm": 786.25,
+ "plate_center_mm": 250.0,
+ "free_body_arm": "own reaction centroid",
+ "states": {
+  "0.00": {
+   "theta_true": 0.0,
+   "lam": 1.359371861698646,
+   "arm_mm": 363.34450008592637,
+   "z_field_mm": 631.0662101829435,
+   "z_sectional_mm": 786.25,
+   "M_req_sectional_kNm": 244.68693510575628,
+   "sectional": null,
+   "sectional_err_pp": null,
+   "free_body": null,
+   "free_body_err_pp": null,
+   "T_intact_kN": 271.1111340931708,
+   "sectional_couple_intact_kNm": 213.16112918075552
+  },
+  "0.10": {
+   "theta_true": 0.1,
+   "lam": 1.2696540304651638,
+   "arm_mm": 367.82515425276597,
+   "z_field_mm": 639.8362468235068,
+   "z_sectional_mm": 786.25,
+   "M_req_sectional_kNm": 228.53772548372947,
+   "sectional": null,
+   "sectional_err_pp": null,
+   "free_body": 0.02791603535085352,
+   "free_body_err_pp": -7.208396464914649,
+   "T_intact_kN": 271.2514127524116,
+   "sectional_couple_intact_kNm": 213.27142327658365
+  },
+  "0.20": {
+   "theta_true": 0.2,
+   "lam": 1.17796041931839,
+   "arm_mm": 372.85285087515274,
+   "z_field_mm": 648.5048658243613,
+   "z_sectional_mm": 786.25,
+   "M_req_sectional_kNm": 212.03287547731017,
+   "sectional": 0.0061651063611971105,
+   "sectional_err_pp": -19.38348936388029,
+   "free_body": 0.1237571748459237,
+   "free_body_err_pp": -7.62428251540763,
+   "T_intact_kN": 271.3527408282404,
+   "sectional_couple_intact_kNm": 213.35109247620403
+  },
+  "0.30": {
+   "theta_true": 0.3,
+   "lam": 1.0828496739795348,
+   "arm_mm": 378.2138691531455,
+   "z_field_mm": 658.2750503798454,
+   "z_sectional_mm": 786.25,
+   "M_req_sectional_kNm": 194.91294131631628,
+   "sectional": 0.08659349847333517,
+   "sectional_err_pp": -21.34065015266648,
+   "free_body": 0.21955662552850472,
+   "free_body_err_pp": -8.044337447149527,
+   "T_intact_kN": 271.45616804906047,
+   "sectional_couple_intact_kNm": 213.4324121285738
+  },
+  "0.40": {
+   "theta_true": 0.4,
+   "lam": 0.9836404723430404,
+   "arm_mm": 383.8392492606037,
+   "z_field_mm": 670.395290764823,
+   "z_sectional_mm": 786.25,
+   "M_req_sectional_kNm": 177.0552850217473,
+   "sectional": 0.17034388263823916,
+   "sectional_err_pp": -22.965611736176086,
+   "free_body": 0.31603110626441977,
+   "free_body_err_pp": -8.396889373558025,
+   "T_intact_kN": 271.52898204773953,
+   "sectional_couple_intact_kNm": 213.48966213503522
+  }
+ },
+ "sectional_mean_abs_err_pp": 21.229917084240952,
+ "sectional_n_with_solution": 3,
+ "sectional_n_without_solution": 2,
+ "free_body_mean_abs_err_pp": 7.8184764502574575,
+ "free_body_abs_err_range_pp": [
+  7.208396464914649,
+  8.396889373558025
+ ]
+}

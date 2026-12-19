@@ -1,3 +1,10 @@
 __pycache__/
 *.pyc
 .DS_Store
+data/*
+!data/.gitkeep
+validation/femu/grid/
+validation/femu/noise*_draws*.npz
+validation/davis2017/img/
+validation/davis2017/digitized/
+validation/davis2017/*.pdf

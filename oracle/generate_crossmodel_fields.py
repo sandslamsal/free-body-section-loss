@@ -1,26 +1,18 @@
-"""Fields from a model the identification does not know about.
+"""Cross-model reference fields from the fixed smeared-crack model.
 
-The reference family in fields_theta.npz was produced by the solver, the
-constitutive and the element that the identification itself assumes, so the
-accuracy it supports is a statement about self-consistency before it is one
-about a structure. This module produces the same family of deterioration
-states from the fixed smeared-crack quadrilateral model, which disagrees
-with the Compatible Stress Field Method about crack rotation, about whether
-concrete carries tension, about the shape of the compressive law, about
-what drives compression softening, about shear across a crack and about the
-element. The identification is then run on these fields unchanged.
+Solves the deep beam with oracle/fixed_crack_oracle.py for section loss
+theta = 0 to 0.40 at a load-patch deflection of 3.5 mm, on 80 by 40 and
+40 by 20 grids, and samples the nodal displacements on the 41 by 21
+measurement grid without interpolation. The stored file was generated with
+the unregularized compressive descent (law 'old' in
+validation/femu/fx_reconv.py) and re-converged to a 4 N residual by
+validation/femu/phaseA_fx.py, which keeps the earlier file as
+fields_crossmodel_400N.npz.
 
-The generator mesh is deliberately finer than the measurement grid and is
-chosen so the grid is a subset of its nodes: at 80 by 40 the nodes fall
-every 25 mm and the 50 mm measurement grid is every second one, so the
-field handed to the identification is the alternative model's own nodal
-displacement with no interpolation of ours in between. The same family is
-also generated at 40 by 20, where the generator nodes and the measurement
-grid coincide exactly, so that the part of any discrepancy owed to
-resolution can be separated from the part owed to the model.
+Reads oracle/fields_theta.npz.
+Writes oracle/fields_crossmodel.npz.
 
-Output: fields_crossmodel.npz. Generated once and never regenerated; the
-recovery scripts read it.
+Run:  python oracle/generate_crossmodel_fields.py
 """
 from __future__ import annotations
 
@@ -32,24 +24,21 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import fixed_crack_oracle as FX                                            # noqa: E402
+import fixed_crack_oracle as FX
 
 RHO_NOM = 0.012
 THETA = [0.0, 0.10, 0.20, 0.30, 0.40]
 DELTA = 3.5
 MESHES = [(80, 40), (40, 20)]
-REF_NX, REF_NY = 40, 20            # the measurement grid, 50 mm spacing
+REF_NX, REF_NY = 40, 20
 OUT = HERE / "fields_crossmodel.npz"
 
 
 def sample_indices(nx: int, ny: int) -> np.ndarray:
-    """Generator node numbers lying on the 41 by 21 measurement grid.
+    """Generator node numbers on the 41 by 21 measurement grid.
 
-    Both meshes number nodes row by row from the origin, and both are
-    uniform, so the measurement node (i, j) is generator node
-    (j*ry)*(nx+1) + i*rx with integer strides. The assertion below refuses
-    to proceed unless the two grids really do coincide, since a silent
-    half-cell offset here would look exactly like model error.
+    Nodes are numbered row by row from the origin; nx and ny must be integer
+    multiples of 40 and 20.
     """
     rx, ry = nx // REF_NX, ny // REF_NY
     assert rx * REF_NX == nx and ry * REF_NY == ny, (nx, ny)
