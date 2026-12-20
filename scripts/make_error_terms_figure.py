@@ -1,9 +1,9 @@
 """Figure of the error terms of the recovered section loss at theta = 0.20.
 
 One row per error source, in percent of the intact bar area, for the full
-in-plane strain over the cut (filled circle) and for axial strain along the
-tie (open diamond); ranges are drawn as segments. Random, systematic and
-model-form terms are grouped and colored.
+in-plane strain over the cut (dark bar) and for axial strain along the tie
+(light bar). A range is drawn as a bar to its middle with a whisker over it.
+Random, systematic and model-form terms are grouped and colored.
 
 Writes figures/error_terms.pdf.
 
@@ -14,6 +14,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -24,7 +25,6 @@ from matplotlib.lines import Line2D
 FIG = HERE.parent / "figures"
 F.apply()
 
-# (label, group, full field, axial strain); a tuple is a range
 ROWS = [
     ("Strain noise, 5 %", "random", 2.3, 0.09),
     ("Strain noise, with baseline", "random", 3.2, 0.13),
@@ -37,74 +37,78 @@ ROWS = [
     ("Constitutive model", "form", (34.4, 35.0), (34.4, 35.0)),
     ("Constitutive model, with baseline", "form", (5.2, 6.0), (5.2, 6.0)),
 ]
-COL = {"random": F.SKY, "systematic": F.VERM, "form": F.BLACK}
+COL = {"random": F.C[0], "systematic": F.KEY, "form": F.INK}
 HEAD = {"random": "Random", "systematic": "Systematic",
         "form": "Model form"}
+BAR_H = 0.34
 
 
-def draw(ax, y, v, col, filled, dy, label=True, ylab=None):
-    """One deployment's value (marker) or range (segment) on row y."""
+def tint(hex_color, f):
+    """The color mixed with white, f = 0 white, f = 1 the color itself."""
+    from matplotlib.colors import to_rgb
+    r = np.array(to_rgb(hex_color))
+    return tuple(1.0 - f * (1.0 - r))
+
+
+def bar(ax, y, v, col, dark, label=True, ylab=None):
+    """One deployment on row y: a bar to the value, or to the middle of a
+    range with a whisker over the range; the value is printed at the end."""
     if v is None:
-        return
-    mk = "o" if filled else "D"
-    kw = dict(color=col, ms=6.4 if filled else 5.8, zorder=6,
-              mfc=col if filled else "white", mec=col,
-              mew=1.0 if filled else 1.4, ls="none")
-    if isinstance(v, tuple):
-        ax.plot([v[0], v[1]], [y + dy, y + dy], color=col, lw=1.8,
-                solid_capstyle="butt", zorder=4)
-        ax.plot([v[0], v[1]], [y + dy, y + dy], marker=mk, **kw)
-        txt, xt = f"{v[0]:g} to {v[1]:g}", v[1]
-    else:
-        ax.plot([v], [y + dy], marker=mk, **kw)
-        txt, xt = f"{v:g}", v
-    if label == "left" and isinstance(v, tuple):
-        ax.text(v[0] - 0.85, y + dy, txt, fontsize=F.FS_SMALL, color=col,
-                ha="right", va="center", zorder=6)
-    elif label:
-        ax.text(xt + 0.85, y + dy if ylab is None else ylab, txt,
-                fontsize=F.FS_SMALL, color=col, ha="left", va="center",
-                zorder=6)
+        return None
+    fc = col if dark else tint(col, 0.35)
+    lo, hi = (v, v) if not isinstance(v, tuple) else v
+    mid = 0.5 * (lo + hi)
+    ax.barh(y, mid, height=BAR_H, color=fc, ec=col, lw=0.6, zorder=3)
+    if hi > lo:
+        ax.errorbar(mid, y, xerr=[[mid - lo], [hi - mid]], fmt="none",
+                    ecolor=F.INK, elinewidth=0.9, capsize=2.2, capthick=0.9,
+                    zorder=4)
+    if label:
+        txt = f"{lo:g} to {hi:g}" if hi > lo else f"{lo:g}"
+        ax.text(hi + 0.6, y if ylab is None else ylab, txt,
+                fontsize=F.FS_SMALL, color=F.INK, ha="left", va="center",
+                zorder=5)
+    return hi
 
 
 def main() -> None:
-    fig = plt.figure(figsize=(F.FIG_W, 4.1))
-    ax = fig.add_axes([0.245, 0.13, 0.750, 0.80])
-    ys, labels, groups = [], [], []
+    fig = plt.figure(figsize=(F.FIG_W, 4.3))
+    ax = fig.add_axes([0.245, 0.17, 0.735, 0.80])
+    ys, labels, heads = [], [], []
     y = 0.0
     last = None
     for lab, grp, full, axial in ROWS:
         if grp != last:
             if last is not None:
-                y -= 0.55
-            ax.text(-0.02, y + 0.42, HEAD[grp], transform=ax.get_yaxis_transform(),
-                    fontsize=F.FS_ANNOT, fontweight="bold", color=COL[grp],
-                    ha="right", va="bottom")
+                ax.axhline(y + 0.62, color=F.GRID, lw=0.8, zorder=2)
+                y -= 0.45
+            heads.append((y + 0.55, grp))
             last = grp
         same = full == axial
-        left = (not same and isinstance(full, tuple)
-                and isinstance(axial, tuple) and axial[1] > full[1])
-        draw(ax, y, full, COL[grp], True, +0.19,
-             label="left" if left else True, ylab=y if same else None)
-        draw(ax, y, axial, COL[grp], False, -0.19, label=not same)
-        ys.append(y); labels.append(lab); groups.append(grp)
+        bar(ax, y + 0.19, full, COL[grp], True, ylab=y if same else None)
+        bar(ax, y - 0.19, axial, COL[grp], False, label=not same)
+        ys.append(y); labels.append(lab)
         y -= 1.0
+    for yh, grp in heads:
+        ax.text(-0.012, yh, HEAD[grp], transform=ax.get_yaxis_transform(),
+                fontsize=F.FS_ANNOT, fontweight="bold", color=COL[grp],
+                ha="right", va="center")
     ax.set_yticks(ys)
     ax.set_yticklabels(labels, fontsize=F.FS_TICK)
-    for t, g in zip(ax.get_yticklabels(), groups):
-        t.set_color("0.15")
     ax.tick_params(axis="y", length=0)
-    ax.set_xlim(-0.9, 41.5)
-    ax.set_ylim(y + 0.35, 1.05)
+    ax.set_xlim(0.0, 40.0)
+    ax.set_ylim(y + 0.45, 0.95)
     ax.set_xlabel("error  (% of section)")
     F.clean(ax)
     ax.grid(axis="y", visible=False)
     ax.tick_params(axis="y", length=0)
-    h = [Line2D([], [], ls="none", marker="o", ms=6.4, color=F.INK,
-                mfc=F.INK, mec=F.INK, label="full field"),
-         Line2D([], [], ls="none", marker="D", ms=5.8, mfc="white",
-                mew=1.4, color=F.INK, mec=F.INK, label="axial strain")]
-    ax.legend(handles=h, fontsize=F.FS_SMALL, loc="upper right")
+    from matplotlib.patches import Patch
+    h = [Patch(fc=F.INK, ec=F.INK, lw=0.6, label="full-field measurement"),
+         Patch(fc=tint(F.INK, 0.35), ec=F.INK, lw=0.6,
+               label="axial-strain measurement"),
+         Line2D([], [], color=F.INK, lw=0.9, marker="|", ms=6,
+                label="range over the imposed states")]
+    F.fig_legend_below(fig, h, ncol=3, axes=[ax])
     F.save(fig, FIG / "error_terms.pdf")
     plt.close(fig)
     print("  wrote error_terms.pdf:", len(ROWS), "rows")

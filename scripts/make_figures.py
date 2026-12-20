@@ -439,6 +439,7 @@ def fig_recovery():
     """Recovered section loss against the imposed value (left) and under the
     error models (right)."""
     from matplotlib.lines import Line2D
+    from matplotlib.patches import Patch
     fig = plt.figure(figsize=(F.FIG_W, 5.35))
     gs = fig.add_gridspec(2, 2, hspace=0.28, wspace=0.28,
                           left=0.090, right=0.985, top=0.990, bottom=0.150)
@@ -519,24 +520,23 @@ def fig_recovery():
         for i in range(len(ths)):
             if np.isfinite(base[i]):
                 shift[j, i] = np.nanmean(np.abs(nm[j, i] - base[i])) * 100
-    idx = np.arange(len(ths))
-    step = 0.19
-    d.vlines(idx - 1.5 * step, 0, bias, color=F.INK, lw=1.3)
-    d.plot(idx - 1.5 * step, bias, ls='none', marker='o', ms=5.6,
-           mfc=F.INK, mec=F.INK)
+    keep = [i for i in range(len(ths)) if np.isfinite(bias[i])]
+    xg = np.arange(len(keep))
+    w = 0.19
+    d.bar(xg - 1.5 * w, bias[keep], width=w, color=F.INK, ec=F.INK, lw=0.6,
+          zorder=3)
     for j, (lab, mk_, colr, dx) in enumerate(nmsty):
-        xx = idx + (j - 0.5) * step
-        d.vlines(xx, 0, shift[j], color=colr, lw=1.3)
-        d.plot(xx, shift[j], ls='none', marker=mk_, ms=5.4, color=colr,
-               mfc=colr, mec=colr)
-    d.set_xticks(idx)
-    d.set_xticklabels([f'{t*100:.0f}' for t in ths])
-    d.set_xlim(-0.55, 4.55)
+        d.bar(xg + (j - 0.5) * w, shift[j][keep], width=w, color=colr,
+              ec=colr, lw=0.6, zorder=3)
+    d.set_xticks(xg)
+    d.set_xticklabels([f'{ths[i]*100:.0f}' for i in keep])
+    d.set_xlim(-0.6, len(keep) - 0.4)
     d.set_xlabel('imposed section loss  (%)')
     d.set_ylabel('error  (% of section)')
     top = max(float(np.nanmax(bias)), float(np.nanmax(shift)))
     d.set_ylim(0, 1.18 * top)
     F.clean(d)
+    d.grid(axis='x', visible=False)
 
     yb = F.below_axes(fig, [c, d])
     hl = [Line2D([], [], **F.mk(fam[i], fmk[i], ms=4.6),
@@ -549,8 +549,7 @@ def fig_recovery():
     hr = [Line2D([], [], color=F.INK, lw=1.0, label='1:1'),
           Line2D([], [], ls='none', marker='o', ms=6.0, mfc='white',
                  mec=F.INK, mew=1.3, label='noise-free'),
-          Line2D([], [], ls='none', marker='o', ms=5.6, mfc=F.INK,
-                 mec=F.INK, label='systematic bias')]
+          Patch(fc=F.INK, ec=F.INK, lw=0.6, label='systematic bias')]
     hr += [Line2D([], [], ls='-', lw=1.2, marker=mk_, ms=4.8, color=colr,
                   mfc=colr, mec=colr, label=lab)
            for lab, mk_, colr, dx in nmsty]

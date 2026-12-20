@@ -4,7 +4,7 @@ message: >-
   If you use this software or the result files, please cite the
   associated study.
 type: software
-version: 1.1.0
+version: 1.2.0
 doi: 10.5281/zenodo.22086009
 license: MIT
 repository-code: https://github.com/sandslamsal/free-body-section-loss

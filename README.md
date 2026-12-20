@@ -44,6 +44,7 @@ optimization.
     python scripts/make_figures.py             # Figs. 2 to 5
     python scripts/sawtooth.py                 # Fig. 6
     python scripts/sound_margin.py             # sound-tie range
+    python scripts/two_cut_baseline.py         # two cuts, with a baseline reading
     python scripts/detection_three_models.py   # detection, three error models
     python scripts/make_pod_figure.py          # Fig. 7
     python scripts/make_error_terms_figure.py  # Fig. 8
@@ -74,7 +75,7 @@ authors. They are not included; place them in `data/` under these names.
                                       https://doi.org/10.17863/cam.13336
                                       (scripts/halfjoint_extract.py)
     bimschas2010_thesis.pdf           Bimschas (2010), ETH Zurich,
-                                      https://doi.org/10.3929/ethz-a-006050338
+                                      https://doi.org/10.3929/ethz-a-006053449
                                       (scripts/bimschas_extract.py)
     davis2015_tables.csv              tables of Davis (2015), MASc thesis,
                                       Queen's University

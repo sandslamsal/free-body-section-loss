@@ -1,7 +1,7 @@
 {
   "title": "Code and data for: Free-Body Statics for Reinforcement Section Loss in Concrete Discontinuity Regions: Identifiability and Detection",
   "upload_type": "software",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "<p>Code and data for the study:</p><p>S. Lamsal and R. Bhandari. Free-body statics for reinforcement section loss in concrete discontinuity regions: identifiability and detection. 2026.</p><p>The archive contains:</p><ul><li>the reference solver and the stored reference fields of a deep beam (oracle/)</li><li>the identification, the error and detection studies, and the figure scripts (scripts/)</li><li>the result files behind the quoted numbers, and the figures (figures/)</li><li>the comparison with finite-element model updating, the application to a corbel and the comparison with corroded beams (validation/)</li></ul><p>Published test data are cited, not included. README.md explains how to run the code.</p>",
   "creators": [
     {"name": "Lamsal, Sandesh", "affiliation": "University of Miami", "orcid": "0009-0007-9267-4019"},
